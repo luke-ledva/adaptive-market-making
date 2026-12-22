@@ -279,8 +279,7 @@ Hypothesis outcomes are reported from set L only. Set V is reported as a consist
   OR 0.5% of the analytic value. The 0.5% part is a relative criterion, not a statistical one, and it is applied as
   written. Both results are reported. The rerun wrote `results/validation/validation_multires_a3.json`. It used the same
   seeds, so the CE values are identical to the first run; only the standard-error fields and pass flags changed. The
-  first file was overwritten by the rerun, and this note is the record of that. Its CE values are recorded in the
-  table in section 3 of the validation report, and the pass flags were not used for any decision before this rerun.
+  first file was overwritten by the rerun, and this note is the record of that. No decision was taken on the earlier pass flags.
   Monte Carlo uncertainty and time-discretisation bias are reported separately: the Monte Carlo SE shrinks with paths,
   while the GLFT gap shrinks with dt (first order) and does not shrink with paths. A Richardson extrapolation from the
   two finest grids (dt = 0.000125 and 0.0000625) is reported as an estimate of the continuous-time value, not as a

@@ -34,6 +34,9 @@ class SimResult:
     sigma_hist: FloatArray | None  # (blocks, paths) estimated volatility, adaptive controllers only
     p_hist: FloatArray | None  # (blocks, paths) change-point probability, B5 only
     strong_hist: FloatArray | None  # (blocks, paths) strong-change flags, B5 only
+    q_final: IntArray
+    liquidation_cost: FloatArray
+    divergent_blocks: FloatArray | None  # adaptive controllers only
 
 
 def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int, seed: int) -> SimResult:
@@ -165,4 +168,7 @@ def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int
         sigma_hist=sigma_hist_out,
         p_hist=p_out,
         strong_hist=strong_out,
+        q_final=q,
+        liquidation_cost=env.c_liq * np.abs(q).astype(float),
+        divergent_blocks=getattr(controller, "divergent_blocks", None),
     )

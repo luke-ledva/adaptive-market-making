@@ -1,0 +1,26 @@
+# Frozen configuration (DESIGN.md section 9.3). Hash of this block: 798f2aa9e28115ff71af961e81c67772c0a5d999a3d142b05b7fef5bb850f074
+B4:
+  half_life_vol: 1000
+  half_life_fill: 8000
+  shrink_c: 0.5
+  tau_lo: 0.1
+  tau_hi: 0.5
+  window_blocks: 5
+  expected_run_blocks: 100.0
+  max_run_blocks: 40
+  strong_fill_scale: 0.5
+B5:
+  half_life_vol: 1000
+  half_life_fill: 2000
+  shrink_c: 1.0
+  tau_lo: 0.2
+  tau_hi: 0.8
+  window_blocks: 5
+  expected_run_blocks: 100.0
+  max_run_blocks: 40
+  strong_fill_scale: 0.5
+tuning_objective:
+  B4: 51.47940102931157
+  B5: 60.72947964401544
+frozen_from_commit: 422cd25875690520d7366ad77aabd8212d0d55b8
+tuning_file: results/tuning/tuning.json
