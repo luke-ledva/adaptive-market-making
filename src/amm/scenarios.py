@@ -72,7 +72,13 @@ def build(name: str, env: EnvConfig, m: MarketParams) -> Scenario:
     raise ValueError(f"unknown scenario {name}")
 
 
-def perturbed(scn: Scenario, sigma_mult: float = 1.0, A_mult: float = 1.0, k_mult: float = 1.0, obs_sd: float | None = None) -> Scenario:
+def perturbed(
+    scn: Scenario,
+    sigma_mult: float = 1.0,
+    A_mult: float = 1.0,
+    k_mult: float = 1.0,
+    obs_sd: float | None = None,
+) -> Scenario:
     """Robustness perturbation of the true environment (DESIGN.md section 7.3); controllers keep their nominal θ0."""
     new_obs = scn.obs_sd if obs_sd is None else obs_sd
     return replace(

@@ -5,19 +5,19 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.stats import binomtest
+from scipy.stats import binomtest  # type: ignore[import-untyped]
 
 FloatArray = NDArray[np.float64]
 
 
 def _ra(x: FloatArray, gamma: float) -> FloatArray:
     """Risk-adjusted P&L along the last axis (bootstrap rows)."""
-    return x.mean(axis=-1) - 0.5 * gamma * x.var(axis=-1, ddof=1)
+    return np.asarray(x.mean(axis=-1) - 0.5 * gamma * x.var(axis=-1, ddof=1), dtype=np.float64)
 
 
 def _es(x: FloatArray, level: float) -> FloatArray:
     k = max(1, int(np.ceil(level * x.shape[-1])))
-    return np.sort(x, axis=-1)[..., :k].mean(axis=-1)
+    return np.asarray(np.sort(x, axis=-1)[..., :k].mean(axis=-1), dtype=np.float64)
 
 
 def paired_index_bootstrap(

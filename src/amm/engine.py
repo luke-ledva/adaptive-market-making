@@ -18,7 +18,7 @@ from .scenarios import Scenario
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.int64]
 
-R_Q = 10  # quote update interval in steps
+R_Q = 10  # default quote update interval in steps (EnvConfig.quote_steps)
 D_MAX = 5.0  # drawdown limit for suspension (DESIGN section 7.5)
 CAP_STEPS = 200  # steps at the inventory cap before suspension
 
@@ -43,13 +43,14 @@ def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int
     n_steps = env.n_steps
     if scn.sigma.shape[0] != n_steps or scn.A.shape[0] != n_steps or scn.mu.shape[0] != n_steps:
         raise ValueError("scenario paths do not match the time grid")
-    if n_steps % R_Q != 0:
+    if n_steps % env.quote_steps != 0:
         raise ValueError("number of steps must be a multiple of the quote interval")
     Q = env.Q
     dt = env.dt
     sq = np.sqrt(dt)
-    block_time = R_Q * dt
-    n_blocks = n_steps // R_Q
+    r_q = env.quote_steps
+    block_time = r_q * dt
+    n_blocks = n_steps // r_q
     rng = np.random.default_rng(seed)
 
     S = np.full(n_paths, env.s0)
@@ -81,7 +82,7 @@ def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int
     for k in range(n_steps):
         t = k * dt
         tau = env.T - t
-        if k % R_Q == 0:
+        if k % r_q == 0:
             if k > 0:
                 # observation at the block boundary: noisy midprice (sparse) or realised variance (full)
                 eps = rng.standard_normal(n_paths)
@@ -108,7 +109,8 @@ def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int
                 blk_na[:] = 0.0
                 blk_ya[:] = 0.0
                 if adaptive:
-                    sigma_hist[k // R_Q - 1] = controller.sigma_hist[-1]  # type: ignore[attr-defined]
+                    assert sigma_hist is not None
+                    sigma_hist[k // r_q - 1] = controller.sigma_hist[-1]  # type: ignore[attr-defined]
                     # the first block is quoted from nominal θ0 and gets its estimate at the first boundary
             truth = Truth(sigma=float(scn.sigma[k]), A=float(scn.A[k]), k=scn.k)
             db, da = controller.begin_block(q, tau, truth)
@@ -153,6 +155,7 @@ def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int
 
     terminal = X + q * S - env.c_liq * np.abs(q)
     if adaptive:
+        assert sigma_hist is not None
         sigma_hist_out = sigma_hist[:-1]  # the final block is never followed by a boundary, so it has no estimate
         p_out = np.stack(controller.p_hist) if controller.p_hist else None  # type: ignore[attr-defined]
         strong_out = np.stack(controller.strong_hist).astype(float) if controller.strong_hist else None  # type: ignore[attr-defined]

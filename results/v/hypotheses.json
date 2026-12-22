@@ -1,0 +1,127 @@
+{
+  "seed": 10000,
+  "paths": 2000,
+  "ra_b3_s0": 58.91508832936961,
+  "tests": [
+    {
+      "hid": "H1",
+      "scenario": "S0",
+      "comparison": "RA(B5)-RA(B3)",
+      "point": 0.07451504038746748,
+      "ci95": [
+        -0.5049369225901726,
+        0.7430301748146663
+      ],
+      "p_value": 0.0,
+      "threshold": -1.1783017665873923,
+      "supported": true,
+      "note": "non-inferiority, margin 2% of |RA(B3)|",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H2",
+      "scenario": "S2",
+      "comparison": "RA(B4)-RA(B3)",
+      "point": -8.795350287280598,
+      "ci95": [
+        -10.468576356453655,
+        -6.985057337058206
+      ],
+      "p_value": 1.0,
+      "threshold": 0.5891508832936961,
+      "supported": false,
+      "note": "",
+      "q_bh": 1.0
+    },
+    {
+      "hid": "H2",
+      "scenario": "S3",
+      "comparison": "RA(B4)-RA(B3)",
+      "point": -6.4689631282414695,
+      "ci95": [
+        -7.340008203737016,
+        -5.520124450361776
+      ],
+      "p_value": 1.0,
+      "threshold": 0.5891508832936961,
+      "supported": false,
+      "note": "",
+      "q_bh": 1.0
+    },
+    {
+      "hid": "H3",
+      "scenario": "S7",
+      "comparison": "RA(B5)-RA(B4)",
+      "point": 3.549393844696226,
+      "ci95": [
+        3.3335280244962,
+        3.7795449689306038
+      ],
+      "p_value": 0.0,
+      "threshold": 0.5739568369180837,
+      "supported": true,
+      "note": "",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H3",
+      "scenario": "S7p",
+      "comparison": "RA(B5)-RA(B4)",
+      "point": 3.653948611426806,
+      "ci95": [
+        3.3665011188751306,
+        3.959631888468156
+      ],
+      "p_value": 0.0,
+      "threshold": 0.5703936229604586,
+      "supported": true,
+      "note": "",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H4",
+      "scenario": "S6",
+      "comparison": "ES5(B5)-ES5(B4)",
+      "point": 14.243871524099054,
+      "ci95": [
+        10.8173153128269,
+        17.69365070449847
+      ],
+      "p_value": 0.0,
+      "threshold": 0.0,
+      "supported": true,
+      "note": "",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H5a",
+      "scenario": "S2",
+      "comparison": "median recovery steps B4 - B5",
+      "point": 0.0,
+      "ci95": [
+        -10.0,
+        0.0
+      ],
+      "p_value": 1.0,
+      "threshold": 20.0,
+      "supported": false,
+      "note": "faster by at least 20 steps",
+      "q_bh": 1.0
+    },
+    {
+      "hid": "H5b",
+      "scenario": "S0",
+      "comparison": "false strong detections per 1000 steps",
+      "point": 0.5499374217772216,
+      "ci95": [
+        0.5448670212765958,
+        0.555006257822278
+      ],
+      "p_value": 0.0,
+      "threshold": 1.0,
+      "supported": true,
+      "note": "",
+      "q_bh": 0.0
+    }
+  ]
+}

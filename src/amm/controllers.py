@@ -56,7 +56,7 @@ class Controller(Protocol):
 
 
 def _select(table: FloatArray, q: IntArray, Q: int) -> FloatArray:
-    return table[np.arange(q.shape[0]), q + Q]
+    return np.asarray(table[np.arange(q.shape[0]), q + Q], dtype=np.float64)
 
 
 class StaticController:
@@ -81,7 +81,7 @@ class StaticController:
             b, a = as_offsets(tau, q.astype(np.float64), g, self.m)
             return np.asarray(b, dtype=np.float64), np.asarray(a, dtype=np.float64)
         db, da = glft_offsets(tau, g, self.m, Q)
-        return db[q + Q], da[q + Q]
+        return np.asarray(db[q + Q], dtype=np.float64), np.asarray(da[q + Q], dtype=np.float64)
 
     def end_block(self, stats: BlockStats) -> None:
         return None
@@ -119,6 +119,7 @@ class AdaptiveConfig:
     expected_run_blocks: float = 100.0  # H in blocks (hazard = 1/H)
     max_run_blocks: int = 40  # truncation of the run-length posterior
     strong_fill_scale: float = 0.5  # short fill memory on a strong change
+    estimate_fill: bool = True  # False: ablation that holds (A, k) at nominal values (exploratory only)
 
 
 class AdaptiveController:
@@ -151,7 +152,7 @@ class AdaptiveController:
         self.floor_offset = symmetric_depth(env.gamma, np.exp(LK0))
         self.sigma_hist: list[FloatArray] = []
         self.p_hist: list[FloatArray] = []
-        self.strong_hist: list[FloatArray] = []
+        self.strong_hist: list[NDArray[np.bool_]] = []
         H = cfg.max_run_blocks + 1
         self.R = np.zeros((n, H))
         self.R[:, 0] = 1.0
@@ -205,7 +206,12 @@ class AdaptiveController:
             self.strong_hist.append(strong)
         self.sigma_hist.append(np.sqrt(self.vol_var))
         # 4. estimates and their uncertainty
-        la, lk, cov_aa, cov_kk, _ = fit_surface(self.surf)
+        la, lk, cov_aa, cov_kk, _cov = fit_surface(self.surf)
+        if not c.estimate_fill:
+            la = np.full(self.n, LA0)
+            lk = np.full(self.n, LK0)
+            cov_aa = np.zeros(self.n)
+            cov_kk = np.zeros(self.n)
         k_hat = np.exp(lk)
         lsig = 0.5 * np.log(self.vol_var)
         n_eff_vol = (1.0 + self.lam_vol) / (1.0 - self.lam_vol)
@@ -256,7 +262,7 @@ class AdaptiveController:
         new_alpha[:, 1:] = alpha_u[:, :-1]
         new_beta[:, 1:] = beta_u[:, :-1]
         self.R, self.mu, self.kap, self.alpha, self.beta = newR, new_mu, new_kap, new_alpha, new_beta
-        return np.asarray(self.R[:, : c.window_blocks].sum(axis=1))
+        return np.asarray(self.R[:, : c.window_blocks].sum(axis=1), dtype=np.float64)
 
 
 def make_controller(
@@ -272,5 +278,5 @@ def make_controller(
     if name == "B6":
         return OracleController(env, n_paths)
     if name in {"B4", "B5"}:
-        return AdaptiveController(name, env, n_paths, cfg or AdaptiveConfig(), r_q=10)
+        return AdaptiveController(name, env, n_paths, cfg or AdaptiveConfig(), r_q=env.quote_steps)
     raise ValueError(f"unknown controller {name}")

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.special import gammaln
+from scipy.special import gammaln  # type: ignore[import-untyped]
 
 FloatArray = NDArray[np.float64]
 
@@ -43,14 +43,13 @@ def block_loglik(delta: FloatArray, n_trials: FloatArray, n_success: FloatArray,
     return np.where(active[:, None], ll, 0.0)
 
 
-def fit_surface(surface: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+def fit_surface(surface: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
     """Maximise the accumulated surface over (log A, log k) with a local quadratic refinement.
 
     Returns (logA_hat, logk_hat, var_logA, var_logk, cov) with the covariance taken from the inverse of the fitted
     observed information. Paths where the surface has no interior maximum or the information is not positive
     definite get a wide variance (flagged as unidentified by ``identified`` in the caller).
     """
-    n = surface.shape[0]
     flat = np.argmax(surface, axis=1)
     i, j = flat // GRID_N, flat % GRID_N
     interior = (i >= 1) & (i <= GRID_N - 2) & (j >= 1) & (j <= GRID_N - 2)
@@ -79,16 +78,25 @@ def fit_surface(surface: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray
     cov_aa = np.where(posdef, d / safe_det, 4.0) / GRID_H**2
     cov_kk = np.where(posdef, a / safe_det, 4.0) / GRID_H**2
     cov_ak = np.where(posdef, -b / safe_det, 0.0) / GRID_H**2
-    return la_hat, lk_hat, cov_aa, cov_kk, np.stack([cov_aa, cov_ak, cov_kk], axis=1)
+    return (
+        np.asarray(la_hat, dtype=np.float64),
+        np.asarray(lk_hat, dtype=np.float64),
+        np.asarray(cov_aa, dtype=np.float64),
+        np.asarray(cov_kk, dtype=np.float64),
+        np.stack([cov_aa, cov_ak, cov_kk], axis=1).astype(np.float64),
+    )
 
 
-def normal_gamma_predictive(z: FloatArray, mu: FloatArray, kap: FloatArray, alpha: FloatArray, beta: FloatArray) -> FloatArray:
+def normal_gamma_predictive(
+    z: FloatArray, mu: FloatArray, kap: FloatArray, alpha: FloatArray, beta: FloatArray
+) -> FloatArray:
     """Student-t predictive log density for the Normal-Gamma model, elementwise over run lengths."""
     df = 2.0 * alpha
     scale2 = beta * (kap + 1.0) / (alpha * kap)
-    return (
+    return np.asarray(
         gammaln((df + 1.0) / 2.0)
         - gammaln(df / 2.0)
         - 0.5 * np.log(df * np.pi * scale2)
-        - (df + 1.0) / 2.0 * np.log1p((z - mu) ** 2 / (df * scale2))
+        - (df + 1.0) / 2.0 * np.log1p((z - mu) ** 2 / (df * scale2)),
+        dtype=np.float64,
     )

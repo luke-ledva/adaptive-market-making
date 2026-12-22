@@ -60,7 +60,7 @@ def summarise(r: object, name: str, scn_name: str) -> dict[str, float]:
         "suspended_steps": float(r.suspended_steps.mean()),
     }
     if r.divergent_blocks is not None:
-        out["divergent_block_rate"] = float(r.divergent_blocks.mean() / (pnl.shape[0] and 1))
+        out["divergent_block_mean"] = float(r.divergent_blocks.mean())
     return out
 
 
@@ -102,7 +102,7 @@ def _pnl(store: dict[str, FloatArray], scn: str, pol: str) -> FloatArray:
     return store[f"{scn}__{pol}"]
 
 
-def hypotheses(store: dict[str, FloatArray], paths: int, seed: int) -> dict[str, object]:
+def hypotheses(store: dict[str, FloatArray], paths: int, seed: int) -> dict[str, object]:  # noqa: C901
     tests: list[TestResult] = []
     b3_s0 = _pnl(store, "S0", "B3")
     ra_b3 = risk_adjusted(b3_s0, GAMMA)
@@ -157,13 +157,14 @@ def hypotheses(store: dict[str, FloatArray], paths: int, seed: int) -> dict[str,
     p = one_sided_p(med_diff, "greater", null=20.0)  # H0: difference <= 20 steps
     tests.append(TestResult("H5a", "S2", "median recovery steps B4 - B5", point, (lo, hi), p, 20.0,
                             bool(p < 0.05 and lo > 20.0), "faster by at least 20 steps"))
-    # H5b: false alarm rate of strong detections in S0, limit 1 per 1000 steps
+    # H5b: false alarm rate of strong detections in S0, limit 1 per 1000 steps (one set of path-level resamples)
     strong = store["S0__B5__strong"].astype(float)
     rate_per_path = strong.mean(axis=0) * (1000.0 / R_Q)
-    lo, hi = ci(rng.choice(rate_per_path, size=(N_BOOT, rate_per_path.shape[0])).mean(axis=1))
+    rate_draws = rng.choice(rate_per_path, size=(N_BOOT, rate_per_path.shape[0])).mean(axis=1)
+    lo, hi = ci(rate_draws)
+    p_h5b = float(np.mean(rate_draws > 1.0))
     tests.append(TestResult("H5b", "S0", "false strong detections per 1000 steps", float(rate_per_path.mean()),
-                            (lo, hi), float(np.mean(rng.choice(rate_per_path, size=(N_BOOT, rate_per_path.shape[0])).mean(axis=1) > 1.0)),
-                            1.0, bool(hi <= 1.0)))
+                            (lo, hi), p_h5b, 1.0, bool(hi <= 1.0), "limit: at most 1 per 1000 steps"))
     # Benjamini–Hochberg over the nine primary tests (H1, H2×2, H3×2, H4, H5a, H5b, H6 handled in robust grid)
     primary = [t for t in tests]
     qvals = bh_adjust([t.p_value for t in primary])
@@ -204,18 +205,32 @@ def robust_grid(cfgs: dict[str, AdaptiveConfig], out: Path, paths: int, seed: in
     (out / "robustness.json").write_text(json.dumps(result, indent=2))
 
 
+def recompute(set_dir: Path) -> None:
+    """Recompute hypotheses.json from saved raw arrays, without rerunning any simulation."""
+    z = np.load(set_dir / "raw" / "pnl_and_histories.npz")
+    store = {k: z[k] for k in z.files}
+    meta = json.loads((set_dir / "hypotheses.json").read_text())
+    hyp = hypotheses(store, int(meta["paths"]), int(meta["seed"]))
+    (set_dir / "hypotheses.json").write_text(json.dumps(hyp, indent=2, default=float))
+    print("recomputed", set_dir / "hypotheses.json", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", required=True, choices=["V", "L", "D"])
-    ap.add_argument("--paths", type=int, required=True)
+    ap.add_argument("--recompute", type=Path, default=None, help="recompute hypotheses.json from a set's raw arrays")
+    ap.add_argument("--set", choices=["V", "L", "D"])
+    ap.add_argument("--paths", type=int, default=0)
     ap.add_argument("--config", type=Path, default=Path("configs/frozen.yaml"))
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--robust", action="store_true")
     args = ap.parse_args()
+    if args.recompute is not None:
+        recompute(args.recompute)
+        return
     cfgs = load_config(args.config)
-    out = args.out or Path("results") / args.set.lower()
+    out = args.out or Path("results") / args.set.lower()  # type: ignore[union-attr]
     out.mkdir(parents=True, exist_ok=True)
-    run_set(args.set, args.paths, cfgs, out, args.robust)
+    run_set(args.set, args.paths, cfgs, out, args.robust)  # type: ignore[arg-type]
     print("done", out, flush=True)
 
 
