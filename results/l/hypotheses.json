@@ -122,6 +122,23 @@
       "supported": true,
       "note": "limit: at most 1 per 1000 steps",
       "q_bh": 0.0
+    },
+    {
+      "hid": "H6",
+      "scenario": "S0,S2 perturbation grid (48 cells)",
+      "comparison": "sign of RA(B5)-RA(B4)",
+      "point": 2.162541120717954,
+      "ci95": [
+        null,
+        null
+      ],
+      "p_value": 5.0437410692438795e-08,
+      "threshold": 0.75,
+      "supported": true,
+      "note": "fraction positive >= 75% and median > 0; point = median difference; CI not computed",
+      "fraction_positive": 0.875,
+      "q_bh": 7.56561160386582e-08
     }
-  ]
+  ],
+  "bh_family": 9
 }

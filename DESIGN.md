@@ -315,3 +315,12 @@ Hypothesis outcomes are reported from set L only. Set V is reported as a consist
       fill uniforms every step, and observation noise every block boundary.
   These implementation choices apply to every adaptive run. They were fixed before any adaptive result existed and
   before tuning. Tuning uses set D only.
+- **A5 (post-run record; no simulation was rerun).** Recorded after the locked final run on set L. (a) H6, the robustness
+  grid, is the ninth member of the Benjamini–Hochberg family, as section 6.3 specifies; the first hypothesis file omitted
+  it and was corrected. (b) The H5b bootstrap uses one set of path-level resamples; the first file used two independent
+  draws. Both files were recomputed from the saved arrays. (c) The sigma-only ablation (`estimate_fill = False`) is
+  exploratory and was run on V; it is not a pre-registered test and does not change the frozen configuration. (d) The
+  divergence counter is zero in every cell because the clipping safeguard of A4 prevents non-finite offsets; the number of
+  blocks in which clipping was active was not recorded. (e) B2 (static Avellaneda–Stoikov) has higher RA than B3 in S0;
+  B3 is optimal for CARA certainty equivalent without liquidation cost, not for RA with a liquidation charge. The
+  pre-registered reference (B3) is kept.
