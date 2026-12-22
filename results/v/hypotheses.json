@@ -120,7 +120,7 @@
       "p_value": 0.0,
       "threshold": 1.0,
       "supported": true,
-      "note": "",
+      "note": "limit: at most 1 per 1000 steps",
       "q_bh": 0.0
     }
   ]
