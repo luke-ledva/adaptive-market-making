@@ -1,0 +1,201 @@
+{
+  "sessions": {
+    "verify_btc": {
+      "duration_s": 119.5752170085907,
+      "book_updates": 10556,
+      "trades": 122,
+      "trade_rate_per_s": 1.0202783072619062,
+      "mid_first": 45652.45,
+      "mid_last": 45689.1,
+      "spread_price_quantiles": {
+        "0.05": 0.1,
+        "0.5": 0.1,
+        "0.95": 8.0
+      },
+      "relative_spread_median": 2.1902038751277165e-06,
+      "depth_top1_bid_median": 0.66836254,
+      "depth_top1_ask_median": 0.21862088,
+      "depth_top10_bid_median": 2.055758765,
+      "depth_top10_ask_median": 1.78329253,
+      "imbalance_top10_median": 0.10277353921850013,
+      "volatility": [
+        {
+          "grid_s": 1.0,
+          "vol_per_sqrt_s_log": 8.514478391546253e-05,
+          "vol_per_sqrt_hour_log": 0.005108687034927752,
+          "n_returns": 119
+        },
+        {
+          "grid_s": 10.0,
+          "vol_per_sqrt_s_log": 4.8404415792443694e-05,
+          "vol_per_sqrt_hour_log": 0.0029042649475466216,
+          "n_returns": 11
+        }
+      ],
+      "regimes": {
+        "windows": 1
+      },
+      "trade_size_btc_quantiles": {
+        "0.1": 6e-05,
+        "0.5": 0.000375,
+        "0.9": 0.021749162000000006
+      },
+      "trade_sides": {
+        "buy": 68,
+        "sell": 54
+      }
+    },
+    "btc_session_b": {
+      "duration_s": 482.5164749622345,
+      "book_updates": 26634,
+      "trades": 757,
+      "trade_rate_per_s": 1.5688583484310017,
+      "mid_first": 45759.55,
+      "mid_last": 45679.05,
+      "spread_price_quantiles": {
+        "0.05": 0.1,
+        "0.5": 0.1,
+        "0.95": 3.2
+      },
+      "relative_spread_median": 2.1875352056447157e-06,
+      "depth_top1_bid_median": 0.05931519,
+      "depth_top1_ask_median": 0.46772843,
+      "depth_top10_bid_median": 1.684512,
+      "depth_top10_ask_median": 2.38333926,
+      "imbalance_top10_median": -0.1954468944296619,
+      "volatility": [
+        {
+          "grid_s": 1.0,
+          "vol_per_sqrt_s_log": 6.057864394440027e-05,
+          "vol_per_sqrt_hour_log": 0.003634718636664016,
+          "n_returns": 482
+        },
+        {
+          "grid_s": 10.0,
+          "vol_per_sqrt_s_log": 6.682064336112974e-05,
+          "vol_per_sqrt_hour_log": 0.004009238601667785,
+          "n_returns": 48
+        }
+      ],
+      "regimes": {
+        "windows": 8
+      },
+      "trade_size_btc_quantiles": {
+        "0.1": 6e-05,
+        "0.5": 0.000375,
+        "0.9": 0.021870998
+      },
+      "trade_sides": {
+        "sell": 481,
+        "buy": 276
+      }
+    },
+    "btc_session_a": {
+      "duration_s": 1069.2367498874664,
+      "book_updates": 64009,
+      "trades": 1626,
+      "trade_rate_per_s": 1.5207109184856684,
+      "mid_first": 45688.25,
+      "mid_last": 45668.35,
+      "spread_price_quantiles": {
+        "0.05": 0.1,
+        "0.5": 0.1,
+        "0.95": 4.2
+      },
+      "relative_spread_median": 2.187200285210917e-06,
+      "depth_top1_bid_median": 0.06048662,
+      "depth_top1_ask_median": 0.36630382,
+      "depth_top10_bid_median": 1.67620256,
+      "depth_top10_ask_median": 2.23033305,
+      "imbalance_top10_median": -0.13874758619777697,
+      "volatility": [
+        {
+          "grid_s": 1.0,
+          "vol_per_sqrt_s_log": 6.840849953049718e-05,
+          "vol_per_sqrt_hour_log": 0.00410450997182983,
+          "n_returns": 1069
+        },
+        {
+          "grid_s": 10.0,
+          "vol_per_sqrt_s_log": 7.926317414147044e-05,
+          "vol_per_sqrt_hour_log": 0.004755790448488226,
+          "n_returns": 106
+        }
+      ],
+      "regimes": {
+        "windows": 17,
+        "window_s": 60.0,
+        "tercile_persistence": 0.0625,
+        "log_rv_lag1_autocorr": -0.2895603758720293,
+        "rv_cv": 0.5563767745618187
+      },
+      "trade_size_btc_quantiles": {
+        "0.1": 6e-05,
+        "0.5": 0.000345435,
+        "0.9": 0.021855174999999998
+      },
+      "trade_sides": {
+        "sell": 942,
+        "buy": 684
+      }
+    },
+    "btc_feed_1": {
+      "duration_s": 883.849396944046,
+      "book_updates": 56322,
+      "trades": 1235,
+      "trade_rate_per_s": 1.397296874637325,
+      "mid_first": 45672.15,
+      "mid_last": 45532.85,
+      "spread_price_quantiles": {
+        "0.05": 0.1,
+        "0.5": 0.1,
+        "0.95": 5.1
+      },
+      "relative_spread_median": 2.194341889438084e-06,
+      "depth_top1_bid_median": 0.02498743,
+      "depth_top1_ask_median": 0.36452456,
+      "depth_top10_bid_median": 1.8724930450000001,
+      "depth_top10_ask_median": 2.29528601,
+      "imbalance_top10_median": -0.09645639169838575,
+      "volatility": [
+        {
+          "grid_s": 1.0,
+          "vol_per_sqrt_s_log": 7.699526943096451e-05,
+          "vol_per_sqrt_hour_log": 0.00461971616585787,
+          "n_returns": 883
+        },
+        {
+          "grid_s": 10.0,
+          "vol_per_sqrt_s_log": 9.066759035182002e-05,
+          "vol_per_sqrt_hour_log": 0.005440055421109201,
+          "n_returns": 88
+        }
+      ],
+      "regimes": {
+        "windows": 14,
+        "window_s": 60.0,
+        "tercile_persistence": 0.23076923076923078,
+        "log_rv_lag1_autocorr": -0.30635790525005885,
+        "rv_cv": 0.5334150508507508
+      },
+      "trade_size_btc_quantiles": {
+        "0.1": 6e-05,
+        "0.5": 0.00018,
+        "0.9": 0.021932532
+      },
+      "trade_sides": {
+        "sell": 702,
+        "buy": 533
+      }
+    }
+  },
+  "total_duration_s": 2555.1778388023376,
+  "total_duration_hours": 0.7097716218895382,
+  "tick_size_price": 0.1,
+  "limitations": [
+    "Total recorded time is under one hour, drawn from several separate sessions.",
+    "No own-order fills are recorded, so fill probabilities at the controller's quotes cannot be estimated.",
+    "Market trades are not fills of hypothetical quotes; trade rates are not fill intensities.",
+    "The recordings cover one instrument (BTC/USD) at one exchange, in one short window."
+  ]
+}

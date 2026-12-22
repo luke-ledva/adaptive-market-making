@@ -25,7 +25,7 @@ results:
 	@echo "Results are written by scripts/ into results/; no final evaluation has been run yet."
 
 dashboard:
-	@echo "Dashboard is not built yet (Phase 8)."
+	$(PY) -m streamlit run dashboard/app.py --server.headless true --server.port 8501
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache

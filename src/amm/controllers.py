@@ -16,6 +16,7 @@ from .estimators import (
     GRID_N,
     LA0,
     LK0,
+    Grid,
     block_loglik,
     fit_surface,
     normal_gamma_predictive,
@@ -120,6 +121,9 @@ class AdaptiveConfig:
     max_run_blocks: int = 40  # truncation of the run-length posterior
     strong_fill_scale: float = 0.5  # short fill memory on a strong change
     estimate_fill: bool = True  # False: ablation that holds (A, k) at nominal values (exploratory only)
+    grid_n: int = 7  # v1 (frozen): 7 points per axis, spacing 0.25, legacy variance scaling
+    grid_h: float = 0.25
+    grid_variance: str = "legacy"  # "corrected" is the v2 exploratory variant (amendment A6)
 
 
 class AdaptiveController:
@@ -163,6 +167,8 @@ class AdaptiveController:
         self.lam_vol = 0.5 ** (r_q / cfg.half_life_vol)
         self.rho_fill = 0.5 ** (r_q / cfg.half_life_fill)
         self.dt = env.dt
+        self.grid = Grid(n=cfg.grid_n, h=cfg.grid_h, variance=cfg.grid_variance)
+        self.surf = np.zeros((n, self.grid.n * self.grid.n))
 
     def begin_block(self, q: IntArray, tau: float, truth: Truth) -> tuple[FloatArray, FloatArray]:
         Q, g = self.env.Q, self.env.gamma
@@ -189,8 +195,8 @@ class AdaptiveController:
         self.vol_var = self.lam_vol * self.vol_var + (1.0 - self.lam_vol) * stats.vol_sq
         # 2. fill intensity: forgetting-weighted log-likelihood surface over (log A, log k)
         self.surf = self.rho_fill * self.surf + block_loglik(
-            stats.delta_bid, stats.n_bid, stats.y_bid, self.dt
-        ) + block_loglik(stats.delta_ask, stats.n_ask, stats.y_ask, self.dt)
+            stats.delta_bid, stats.n_bid, stats.y_bid, self.dt, self.grid
+        ) + block_loglik(stats.delta_ask, stats.n_ask, stats.y_ask, self.dt, self.grid)
         strong = np.zeros(self.n, dtype=bool)
         unc = np.zeros(self.n, dtype=bool)
         if self.mode == "B5":
@@ -206,7 +212,7 @@ class AdaptiveController:
             self.strong_hist.append(strong)
         self.sigma_hist.append(np.sqrt(self.vol_var))
         # 4. estimates and their uncertainty
-        la, lk, cov_aa, cov_kk, _cov = fit_surface(self.surf)
+        la, lk, cov_aa, cov_kk, _cov = fit_surface(self.surf, self.grid)
         if not c.estimate_fill:
             la = np.full(self.n, LA0)
             lk = np.full(self.n, LK0)

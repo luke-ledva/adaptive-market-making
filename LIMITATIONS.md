@@ -66,3 +66,17 @@ Read these before any result in RESULTS.md. They are material to the interpretat
   analytic value. This is within the 0.5% criterion but not within 3 standard errors. See reports/CONVERGENCE.md.
 - **The resolution checks use 2,000 paths per cell.** At this sample size the bootstrap intervals are wide relative to the
   changes in magnitude across resolutions.
+
+## Added after the locked evaluation (post-run)
+
+- **Fill-intensity estimator defect (frozen v1).** The covariance is scaled by 1/h² where it should be scaled by h², and
+  the ±0.75 log-grid truncates 40–74% of paths at the edge. The locked results use v1 and are not changed. See
+  `reports/ESTIMATOR_VALIDATION.md`.
+- **Identification.** `(A, k)` is not separately identified when quote-distance variation is small. This is a
+  mathematical limit, not an optimiser failure, and it persists after the defect is corrected.
+- **Calibration.** Public recordings (about 0.7 hours, one venue) cannot estimate counterfactual fill probabilities. No
+  execution claim rests on them. See `reports/CALIBRATION.md`.
+- **Exploratory results.** Sensitivity to γ, c_liq and η, and the bootstrap coverage check, are single-seed exploratory
+  runs with no pre-registration. The η = 0.4 setting is outside the locked grid. See `reports/B5_COMPARISON.md`.
+- **No queue position, latency or own-order fills.** Competitive tools such as HftBacktest model these; this project
+  does not. See `reports/COMPETITIVE_BENCHMARKING.md`.

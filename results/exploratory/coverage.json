@@ -1,0 +1,18 @@
+{
+  "replications": 200,
+  "paths_per_replication": 300,
+  "nominal_level": 0.95,
+  "truth": {
+    "B3-B2": -1.1164656680925944,
+    "B1-B3": -45.60016446653527
+  },
+  "coverage": {
+    "B3-B2": 0.935,
+    "B1-B3": 0.955
+  },
+  "mean_ci_width": {
+    "B3-B2": 5.759042654509187,
+    "B1-B3": 11.658698119900983
+  },
+  "note": "bootstrap B=1000 per replication; paired over path index; exploratory"
+}

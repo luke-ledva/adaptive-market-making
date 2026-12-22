@@ -1,50 +1,117 @@
 # Adaptive Market-Making Control System
 
-A closed-loop study of market making. The question: can a controller detect regime changes, update its assumptions and
-improve risk-adjusted performance relative to fixed-parameter models?
+A pre-registered, closed-loop study of whether an uncertainty-aware market-making controller can detect regime changes,
+update its assumptions, and improve risk-adjusted performance over fixed-parameter models.
 
-**Status:** locked final evaluation complete on the pre-registered design. Calibration to order-book data and the
-dashboard are not done. An independent audit has not been done. See LIMITATIONS.md before reading any result.
+> **Status: local, not published.** The locked final evaluation is complete. Independent audit, competitive benchmarking
+> and estimator validation are documented in `reports/`. Read [LIMITATIONS.md](LIMITATIONS.md) before interpreting any result.
 
-## Headline findings (locked set L, 5,000 paths per cell)
+![Risk-adjusted outcome by scenario](reports/figures/ra_by_scenario.png)
 
-- The simulator reproduces the exact GLFT certainty equivalent to 0.32% at the primary resolution (criterion met through
-  the 0.5% branch; the 3-SE branch is not met). See `reports/CONVERGENCE.md`.
-- The proposed uncertainty-aware controller (B5) is non-inferior to exact GLFT in a stationary market (H1 supported).
-- B5 beats the simple adaptive controller (B4) under noisy, sparse observation (H3), in the tail under combined stress
-  (H4), and in 42 of 48 perturbation cells (H6).
-- The simple adaptive controller (B4) does worse than fixed quotes in the scenarios where it was supposed to help
-  (H2 not supported). The cause is fill-intensity identification under the controller's own quoting, not volatility.
-- Fast adaptation was not demonstrated: the change detector is slow at the frozen settings (H5a not supported).
+## Executive summary
 
-Full results: [RESULTS.md](RESULTS.md). Limitations: [LIMITATIONS.md](LIMITATIONS.md).
+- **The simulator is validated.** It reproduces the exact GLFT certainty equivalent to 0.32% at the primary time step
+  (the 0.5% branch of the pre-registered criterion is met; the 3-SE branch is not). See [reports/CONVERGENCE.md](reports/CONVERGENCE.md).
+- **The adaptive controller helps only in a narrow setting.** Against static GLFT, the uncertainty-aware controller B5 is
+  ahead when volatility jumps (scenario S2). In a stationary market it ties. Against static Avellaneda–Stoikov it does not
+  beat the baseline under the locked outcome. See [reports/B5_COMPARISON.md](reports/B5_COMPARISON.md).
+  An exploratory run at adverse-selection η = 0.4 (outside the locked grid, not pre-registered) shows a larger B5 lead over
+  static GLFT and a negative result for B4; this needs its own confirmatory design before any claim.
+- **Fill-intensity estimation is the bottleneck, and it is partly defective.** Identification of `(A, k)` is limited by
+  quote-distance variation (a mathematical ridge). The frozen estimator also has a covariance-scale and grid-truncation
+  defect, now disclosed. The locked results are unchanged. See [reports/ESTIMATOR_VALIDATION.md](reports/ESTIMATOR_VALIDATION.md).
+- **Calibration is descriptive only.** Public order-book recordings (about 0.7 hours, one venue) give volatility, spread and
+  depth context. They cannot establish counterfactual fill probabilities, so no execution claim is made from them.
+  See [reports/CALIBRATION.md](reports/CALIBRATION.md).
+- **Positioning.** Queue-position and latency realism are out of scope; HftBacktest and ABIDES cover those. This project's
+  contribution is the pre-registered, paired, identification-aware evaluation. See [reports/COMPETITIVE_BENCHMARKING.md](reports/COMPETITIVE_BENCHMARKING.md).
+
+Full results: [RESULTS.md](RESULTS.md). Limitations: [LIMITATIONS.md](LIMITATIONS.md). Audit record: [AUDIT.md](AUDIT.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Environment
+        S[Scenarios S0-S7<br/>volatility, regimes, perturbations] --> E[Engine<br/>common random numbers]
+    end
+    E -->|fills, mid, inventory| C
+    subgraph Controllers
+        C[Controller B1-B6] --> G[GLFT / Avellaneda-Stoikov<br/>quote solver]
+        C --> EST[Fill estimator<br/>forgetting-weighted likelihood]
+        C --> BOC[Regime detector<br/>BOCPD, Normal-Gamma]
+        C --> SH[Shrinkage<br/>uncertainty-aware]
+    end
+    G -->|quotes| E
+    E --> M[Metrics<br/>RA, CE, ES, drawdown]
+    M --> H[Pre-registered hypotheses<br/>H1-H6, BH correction]
+    M --> D[Dashboard<br/>Streamlit, live engine]
+```
+
+## Dashboard
+
+An interactive Streamlit dashboard runs the real simulation engine on demand. It shows the controllers' volatility
+estimates against the true path, change-probability output, and P&L distributions, under user-chosen scenario, risk
+aversion, liquidation cost and fill-estimator variant. It is an exploratory sandbox; the pre-registered results are not
+regenerated by it.
+
+```bash
+make install
+.venv/bin/python -m pip install -e ".[dashboard]"   # or: uv pip install -e ".[dashboard]"
+make dashboard                                       # opens http://localhost:8501
+```
 
 ## Layout
 
 - `src/amm/` — simulator, GLFT and Avellaneda–Stoikov solutions, estimators, controllers, scenarios, hypotheses, metrics.
-- `tests/` — 29 tests (formulas, simulator, delta-method SE, bootstrap, BH, batch solver).
-- `scripts/` — `validate_simulator.py`, `tune.py`, `evaluate.py` (V and L sets, robustness grid), `resolution_check.py`,
-  `ablation_sigma_only.py`.
-- `configs/` — `tuning_grid.yaml` (set D tuning grid), `frozen.yaml` (frozen settings, hash in file header).
-- `results/` — validation, tuning, V and L summaries, resolution checks, profiling. Raw path arrays are not committed.
-- `DESIGN.md` — pre-registered design with amendments A1–A4 and the post-run record. `ARCHITECTURE.md`,
-  `DATA_FEASIBILITY.md`, `LITERATURE_REVIEW.md`, `MATHEMATICAL_FOUNDATIONS.md`, `DATA_DICTIONARY.md`, `BENCHMARKS.md`,
-  `AUDIT.md`, `LIMITATIONS.md`, `NOTICE.md`.
+- `tests/` — unit and integration tests (formulas, simulator, delta-method SE, bootstrap, BH, batch solver, dashboard).
+- `scripts/` — validation, tuning, locked and validation-set evaluation, estimator validation, calibration, exploratory
+  sensitivity and coverage, figure generation.
+- `dashboard/` — Streamlit app over the real engine.
+- `configs/` — tuning grid and frozen configuration (hash in file header).
+- `results/` — committed summaries (locked, validation, estimator, calibration, exploratory). Raw path arrays are not committed.
+- `reports/` — convergence, estimator validation, calibration, B5 comparison, competitive benchmarking, figures.
+- `DESIGN.md` — pre-registered design with amendments and post-run record. `ARCHITECTURE.md`, `MATHEMATICAL_FOUNDATIONS.md`,
+  `DATA_DICTIONARY.md`, `BENCHMARKS.md`, `AUDIT.md`, `LIMITATIONS.md`.
 
 ## Reproduce
 
+Clean-clone reproduction (tests, lint, types, one locked cell):
+
 ```bash
-make install     # creates .venv with pinned dependencies
-make test        # 29 tests
+git clone <repository> adaptive-market-making && cd adaptive-market-making
+make install
+make test        # unit and integration tests
 make lint        # ruff
 make typecheck   # mypy (strict on src/amm)
-make validate    # analytic validation across four time steps (about 7 minutes)
+make demo        # analytic GLFT certainty equivalent
 ```
 
-The locked results need `scripts/evaluate.py --set L --paths 5000 --robust` (about 2.5 hours on one machine) and the
-frozen configuration in `configs/frozen.yaml`. The Kraken recordings used for feasibility are not in this repository.
+Analytic validation across four time steps (about 7 minutes):
 
-## Licence
+```bash
+make validate
+```
 
-MIT (see LICENSE). Formulas re-derived from the literature and from the `market-making-simulator` reference project; no
-code copied from the order-book project, which has no licence file. No third-party market data is included.
+Locked results (about 2.5 hours on one machine), using the frozen configuration in `configs/frozen.yaml`:
+
+```bash
+.venv/bin/python scripts/evaluate.py --set L --paths 5000 --robust
+```
+
+Exploratory analyses (labelled exploratory in outputs):
+
+```bash
+.venv/bin/python scripts/estimator_validation.py
+.venv/bin/python scripts/sensitivity_and_coverage.py
+.venv/bin/python scripts/make_figures.py
+```
+
+Calibration requires the derived tables from the order-book recordings, which are not in this repository. Set the path
+used by `scripts/calibrate_orderbook.py`; no raw third-party data is committed.
+
+## Licence and data
+
+MIT (see LICENSE). Formulas re-derived from the literature and from the `market-making-simulator` reference project. No
+third-party market data is included. Kraken terms of use for any derived data were not verified and derived tables are
+not published.
