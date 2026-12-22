@@ -119,3 +119,15 @@ not depend on the covariance defect. **Not supported as stated:** the headline t
 B4. Its gains (H1 in S0, H3 and H4 under noise and stress, the H6 cell pattern, and the S2 edge over B3) run through the
 covariance defect and the σ clip. Publication claims about B5 need a pre-registered amendment (A6) and a locked rerun.
 The locked files were not edited.
+
+### Re-audit addendum (HEAD b93a57a)
+
+- The σ-only comparison in `reports/B5_COMPARISON.md` cannot separate the volatility and fill channels. Under the
+  covariance defect the fill side is pinned at nominal, so full B5 is expected to match σ-only B5 by construction. The
+  claim that the S2 gain is "volatility channel" is therefore unsupported.
+- Under sparse observation (S7), median σ̂ is about 19 for both B4 and B5 against a true value of 2, and the clip at 8
+  binds in 96–99% of blocks. This was not discussed in the reports before this addendum.
+- The identification flag in `scripts/estimator_validation.py` is variance-based, not the condition-number rule in
+  DESIGN §5.1. It is a documented deviation, not the pre-registered rule.
+- RESULTS.md still carries the original headline B5 claims. It must not be cited for B5 until the amendment and rerun
+  are done.

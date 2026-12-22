@@ -23,8 +23,9 @@ shrinkage, with volatility and fill-side adaptation).
 **Against B3 (static GLFT): B5 wins only where volatility changes.**
 - S2: B5 beats B3 by about +1.3 RA (locked), +1.4 at the validation set. The gain comes from
   the volatility channel: the controller raises its volatility estimate after the jump and
-  widens quotes. The σ-only ablation (B5 σ-only, S2 CE/RA 56.11) recovers most of the gain,
-  which indicates the volatility channel, not the fill channel, carries the result.
+  widens quotes. The σ-only ablation (B5 σ-only, S2 56.11) is close to full B5, but under the
+  covariance defect this comparison is circular (the fill side is pinned at nominal), so it does not show which channel
+  carries the gain. See AUDIT.md.
 - S0: B5 ties B3 (difference inside the paired-bootstrap noise).
 
 **Against B2 (static Avellaneda–Stoikov): B5 does not win.**
