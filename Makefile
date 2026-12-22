@@ -1,0 +1,31 @@
+PY ?= .venv/bin/python
+
+.PHONY: install test lint typecheck validate demo results dashboard clean
+
+install:
+	uv venv --python 3.12 .venv
+	uv pip install --python $(PY) -e ".[dev]"
+
+test:
+	$(PY) -m pytest -q
+
+lint:
+	$(PY) -m ruff check src tests scripts
+
+typecheck:
+	$(PY) -m mypy src/amm
+
+validate:
+	$(PY) scripts/validate_simulator.py --paths 100000 --boot 1000
+
+demo:
+	$(PY) -c "import sys; sys.path.insert(0,'src'); from amm.glft import glft_value_ce; from amm.params import MarketParams; print('analytic GLFT CE (gamma=0.1, Q=10):', round(glft_value_ce(0.1, MarketParams(), 10, 1.0), 3))"
+
+results:
+	@echo "Results are written by scripts/ into results/; no final evaluation has been run yet."
+
+dashboard:
+	@echo "Dashboard is not built yet (Phase 8)."
+
+clean:
+	rm -rf .pytest_cache .mypy_cache .ruff_cache

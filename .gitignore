@@ -1,0 +1,16 @@
+.venv*/
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+# Raw or intermediate market data (never published)
+data/raw/
+data/cache/
+data/derived/
+*.parquet
+
+# Private interview preparation (never published)
+INTERVIEW_PRIVATE.md
