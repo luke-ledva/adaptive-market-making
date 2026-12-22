@@ -3,18 +3,21 @@
 A pre-registered, closed-loop study of whether an uncertainty-aware market-making controller can detect regime changes,
 update its assumptions, and improve risk-adjusted performance over fixed-parameter models.
 
-> **Status: local, not published.** The locked final evaluation is complete. Independent audit, competitive benchmarking
-> and estimator validation are documented in `reports/`. Read [LIMITATIONS.md](LIMITATIONS.md) before interpreting any result.
+> **Status: local, not published, not publication-ready.** The locked final evaluation is complete, but an independent audit
+> found a covariance-scale defect in the fill-intensity estimator that affects the headline B5 results. A correction requires
+> a pre-registered amendment and a new locked run. Read [AUDIT.md](AUDIT.md) and [LIMITATIONS.md](LIMITATIONS.md) before interpreting any result.
 
 ![Risk-adjusted outcome by scenario](reports/figures/ra_by_scenario.png)
 
 ## Executive summary
 
-- **The simulator is validated.** It reproduces the exact GLFT certainty equivalent to 0.32% at the primary time step
-  (the 0.5% branch of the pre-registered criterion is met; the 3-SE branch is not). See [reports/CONVERGENCE.md](reports/CONVERGENCE.md).
-- **The adaptive controller helps only in a narrow setting.** Against static GLFT, the uncertainty-aware controller B5 is
-  ahead when volatility jumps (scenario S2). In a stationary market it ties. Against static Avellaneda–Stoikov it does not
-  beat the baseline under the locked outcome. See [reports/B5_COMPARISON.md](reports/B5_COMPARISON.md).
+- **The analytic check covers only the reduced simulator.** The pre-registered GLFT check (0.32% at the primary time step)
+  uses the table-based simulator without suspension or adverse selection. The full engine that produces the B1–B6 results is
+  32% below analytic CE at c_liq = 0, because of the suspension rule. See [reports/CONVERGENCE.md](reports/CONVERGENCE.md) and [AUDIT.md](AUDIT.md).
+- **The B5 advantage is not established.** The locked B5 results (including its lead over static GLFT in S2 and the
+  non-inferiority claim in S0) run through a covariance defect in the fill estimator. In a 400-path diagnostic with corrected
+  scaling, B5 falls below static GLFT in S0 and S2. Against static Avellaneda–Stoikov, B5 does not beat the baseline under the
+  locked outcome either way. The B2 > B3 reversal in S0 is due to the suspension rule, not the liquidation charge. See [reports/B5_COMPARISON.md](reports/B5_COMPARISON.md).
   An exploratory run at adverse-selection η = 0.4 (outside the locked grid, not pre-registered) shows a larger B5 lead over
   static GLFT and a negative result for B4; this needs its own confirmatory design before any claim.
 - **Fill-intensity estimation is the bottleneck, and it is partly defective.** Identification of `(A, k)` is limited by

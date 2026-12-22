@@ -54,3 +54,68 @@ simulation. The robustness file is unchanged since it was written.
 - Calibration to order-book data (Phase 5): not done.
 - Dashboard (Phase 8): not built.
 - Clipping-activation count (item 8 above): not recorded.
+
+## Independent adversarial audit (post-run, commit bd533bd, re-checked at 754fbef)
+
+Performed by a fresh agent with read-only access to a git export of the repository, scratch-only outputs, and no
+change to repo files. Full scope and reproduction scripts are kept in the scratch area; the findings are summarised here.
+
+### Critical
+
+1. **Covariance scale in `fit_surface` (src/amm/estimators.py:78-80).** The inverse information is divided by h²
+   instead of multiplied by h², overstating variance by 1/h⁴ = 256. The inverse of the forgetting-weighted information
+   also overstates variance by (1+ρ) ≈ 2. Consequence: median cov_kk = 64 (non-PD fallback), so the B5 shrinkage weight
+   on k is about 0.01 and k stays at its nominal value. With corrected scaling (400-path diagnostic, seed 20000), B5−B3
+   moves from +0.74 to −2.87 in S0 and from +1.89 to −1.36 in S2; B5−B4 in S7 falls from +3.1 to +1.4. The H1
+   non-inferiority margin is 1.19 RA units, so H1 is at risk. **The locked results use the legacy (defective) mode.**
+   Correcting this requires a pre-registered amendment and a new locked run; it is not an edit to the locked results.
+2. **H3/H6 interpretation under sparse observation (S7).** Median σ̂ is about 19 for B4 and 19 for B5 against a true
+   value of 2. The stability clip at 8 binds in 96–99% of blocks, so both controllers quote with σ = 8. The S7 B5−B4 gain
+   therefore runs through the fill-side channel (finding 1), not through uncertainty-aware volatility estimation. This
+   was not disclosed in RESULTS.
+
+### Major
+
+3. **Analytic validation covers a different simulator.** `scripts/validate_simulator.py` uses `simulate_table`, which
+   has no suspension, adverse selection or observation. The engine that produces all B1–B6 results gives CE = 43.51
+   against 64.13 analytic at c_liq = 0 (−32%). Disabling the suspension rule gives 63.90. The validation claim applies
+   only to `simulate_table`.
+4. **The explanation of the B2 > B3 RA ranking in S0 is wrong.** With suspension disabled at c_liq = 0.05, B3 RA = 63.60
+   and B2 = 60.86; with suspension enabled, B3 = 59.88 and B2 = 60.80. The reversal comes from the risk layer's
+   suspension rule, not from the liquidation charge or CE optimality.
+5. **BH family count.** `evaluate.py` says nine primary tests, but `hypotheses()` produces eight. H6 was appended to
+   `results/l/hypotheses.json` after the run (q = 7.6e-8). Recomputing from the locked raw arrays gives eight rows. No
+   conclusion changes; this is a reproducibility/documentation defect.
+6. **Identification flag not implemented.** DESIGN §5.1 requires flagging a condition number above 1e4. The committed
+   code has no such flag. RESULTS §4 states that the synthetic check flagged every path; that cannot be reproduced from
+   the committed code. (The flag in `scripts/estimator_validation.py` is variance-based and exploratory.)
+
+### Minor
+
+7. Quadratic refinement differs systematically from exact weighted MLE (−0.06 in log k, −0.09 in log A; SD of difference
+   0.04). Small relative to estimator SD.
+8. Variance of log σ̂ uses 1/(2 n_eff) instead of 1/(2 R_q n_eff). Effect on the weight is negligible.
+9. The H5a recovery band (±20% within a fixed window) is not in DESIGN §6.3. The median B4−B5 difference moves with band
+   width; the mean difference is negative for all bands, so "not supported" is robust.
+10. `resolution_check.py` docstring says physical time is fixed, but the step cap (200) and per-step counters are not
+    scaled; whether the cap binds was not verified.
+11. Documentation nits: CONVERGENCE table cell "16,000 steps" should be a mean; RESULTS gives frozen commit f3a13ed while
+    `frozen.yaml` gives 422cd25; `fills_per_day` is total fills per path over T = 1; DESIGN §8.3 says "nine".
+12. Full-observation realised variance excludes adverse-selection jumps (documented as A4(10)).
+13. The exploratory coverage check takes its truth from a 60k-path run with its own Monte Carlo error, not accounted for.
+
+### Checked and correct
+
+GLFT matrix and offsets (independent HJB numerical check to 5e-9); batch solver vs scalar (3e-16); eigendecomposition vs
+matrix exponential (≤1e-10); log-sum-exp CE, ddof=1 risk-adjusted, delta-method SE (0.067 vs bootstrap 0.071); paired
+bootstrap shares path indices; BH; sign test (H6 p = 5.0e-8 for 42/48); block likelihood; engine ordering and
+common-random-number design; the B4 S0 reproduction (50.6989); test suite (29 pass on the audited export).
+
+### Overall
+
+Solid: GLFT derivation and implementation, analytic CE, the engine's CRN design, the paired bootstrap, BH and sign tests,
+and the arithmetic of the reported tables. Robust: B4 is below B3 in S2 and S3 (H2 not supported), and that finding does
+not depend on the covariance defect. **Not supported as stated:** the headline that uncertainty-aware B5 beats B3 and
+B4. Its gains (H1 in S0, H3 and H4 under noise and stress, the H6 cell pattern, and the S2 edge over B3) run through the
+covariance defect and the σ clip. Publication claims about B5 need a pre-registered amendment (A6) and a locked rerun.
+The locked files were not edited.
