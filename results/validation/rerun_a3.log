@@ -1,0 +1,5 @@
+dt=0.001
+dt=0.00025
+dt=0.000125
+dt=6.25e-05
+wrote results/validation/validation_multires.json

@@ -9,12 +9,13 @@
         "analytic_ce": 64.12848015512952,
         "sim_ce": 62.63542786095394,
         "sim_ra": 62.57044212034386,
-        "mean_pnl_se": 0.02557534390347038,
+        "ce_se_delta": 0.029719298433962933,
         "gap_abs": -1.493052294175584,
         "gap_rel": 0.02328220301750216,
         "pass_3se": false,
+        "pass_either": false,
         "pass_0p5pct": false,
-        "seconds": 2.3171361669665202
+        "seconds": 2.1854422088945284
       },
       "symmetric_uncapped": {
         "sim_mean": 66.86058763500507,
@@ -40,12 +41,13 @@
         "analytic_ce": 64.12848015512952,
         "sim_ce": 63.7381505859936,
         "sim_ra": 63.67289031577272,
-        "mean_pnl_se": 0.02617598793112664,
+        "ce_se_delta": 0.030906830387788332,
         "gap_abs": -0.39032956913592187,
         "gap_rel": 0.006086680491907777,
         "pass_3se": false,
+        "pass_either": false,
         "pass_0p5pct": false,
-        "seconds": 8.878119083005004
+        "seconds": 8.552942833979614
       },
       "symmetric_uncapped": {
         "sim_mean": 68.1662363097421,
@@ -71,12 +73,13 @@
         "analytic_ce": 64.12848015512952,
         "sim_ce": 63.925821082608465,
         "sim_ra": 63.85409819682768,
-        "mean_pnl_se": 0.02626978322399422,
+        "ce_se_delta": 0.030917469490472665,
         "gap_abs": -0.2026590725210582,
         "gap_rel": 0.003160203891169996,
         "pass_3se": false,
+        "pass_either": true,
         "pass_0p5pct": true,
-        "seconds": 17.525490417028777
+        "seconds": 17.895464042085223
       },
       "symmetric_uncapped": {
         "sim_mean": 68.34752467759346,
@@ -102,12 +105,13 @@
         "analytic_ce": 64.12848015512952,
         "sim_ce": 64.03212432898742,
         "sim_ra": 63.96074296093571,
-        "mean_pnl_se": 0.02632547940677668,
+        "ce_se_delta": 0.030867374536695722,
         "gap_abs": -0.09635582614210136,
         "gap_rel": 0.0015025434239048317,
         "pass_3se": false,
+        "pass_either": true,
         "pass_0p5pct": true,
-        "seconds": 34.93376629194245
+        "seconds": 35.56913220800925
       },
       "symmetric_uncapped": {
         "sim_mean": 68.51890437279489,

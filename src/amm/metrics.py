@@ -56,3 +56,21 @@ def paired_bootstrap(
         idx = rng.integers(0, n, n)
         draws[b] = fn(fn_a[idx]) - fn(fn_b[idx])
     return float(point), float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))
+
+
+def certainty_equivalent_se(pnl: FloatArray, gamma: float) -> float:
+    """Delta-method standard error of CE = -(1/gamma) ln mean(exp(-gamma * PnL)).
+
+    With w_i = exp(-gamma * PnL_i) and m = mean(w), the delta method gives Var(ln m) ≈ Var(w) / (n m^2), so
+    SE(CE) ≈ (1/gamma) * sqrt(Var(w) / n) / m. The exponentials are shifted by their maximum before forming the
+    ratio, which cancels in sqrt(Var(w))/m and avoids overflow or underflow for large |gamma * PnL|.
+    """
+    a = -gamma * pnl
+    shift = float(np.max(a))
+    w = np.exp(a - shift)
+    n = w.shape[0]
+    m = float(np.mean(w))
+    if n < 2 or m <= 0.0:
+        raise ValueError("need at least two samples with positive weight")
+    var_w = float(np.var(w, ddof=1))
+    return float(np.sqrt(var_w / n) / (gamma * m))

@@ -16,7 +16,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from amm.glft import glft_value_ce, symmetric_depth  # noqa: E402
-from amm.metrics import certainty_equivalent, paired_bootstrap, risk_adjusted  # noqa: E402
+from amm.metrics import certainty_equivalent, certainty_equivalent_se, paired_bootstrap, risk_adjusted  # noqa: E402
 from amm.params import EnvConfig, MarketParams  # noqa: E402
 from amm.simulate import simulate_table, tables_static  # noqa: E402
 
@@ -36,16 +36,17 @@ def run(dt: float, n_paths: int, m: MarketParams) -> dict[str, object]:
     db, da = tables_static(env, m, "glft", GAMMA)
     r = simulate_table(db, da, env, m, n_paths, SEED)
     ce = certainty_equivalent(r.pnl, GAMMA)
-    se = float(np.std(r.pnl, ddof=1) / np.sqrt(n_paths))  # SE of the sample mean, used for the 3-SE check
+    se = certainty_equivalent_se(r.pnl, GAMMA)  # delta-method SE of the CE estimator (amendment A3)
     rel = abs(ce - analytic) / analytic
     out["glft"] = {
         "analytic_ce": analytic,
         "sim_ce": ce,
         "sim_ra": risk_adjusted(r.pnl, GAMMA),
-        "mean_pnl_se": se,
+        "ce_se_delta": se,
         "gap_abs": ce - analytic,
         "gap_rel": rel,
         "pass_3se": bool(abs(ce - analytic) <= 3 * se),
+        "pass_either": bool(abs(ce - analytic) <= 3 * se or rel <= tol_ce),
         "pass_0p5pct": bool(rel <= tol_ce),
         "seconds": time.perf_counter() - t0,
     }

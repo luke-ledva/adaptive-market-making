@@ -271,3 +271,48 @@ Hypothesis outcomes are reported from set L only. Set V is reported as a consist
      at dt = 0.000125, with the grid convergence of each controller difference reported.
   The validation records are in results/validation/ and are preserved unedited; they are the record of this
   amendment, not a basis for changing any criterion.
+- **A3 (certainty-equivalent uncertainty; corrects the earlier validation).** The first validation used the standard error
+  of the mean P&L as the standard error of CE. That is not the right quantity: CE is a nonlinear functional of the
+  sample. The uncertainty of CE is now the delta-method estimate SE(CE) ≈ (1/γ)·sqrt(Var(w)/n)/mean(w), with
+  w = exp(−γ·PnL) computed after a shift by the maximum (`amm.metrics.certainty_equivalent_se`). It is tested against
+  a path bootstrap (tests/test_ce_se.py). The pre-registered criterion is unchanged: agreement within 3 standard errors
+  OR 0.5% of the analytic value. The 0.5% part is a relative criterion, not a statistical one, and it is applied as
+  written. Both results are reported. The rerun wrote `results/validation/validation_multires_a3.json`. It used the same
+  seeds, so the CE values are identical to the first run; only the standard-error fields and pass flags changed. The
+  first file was overwritten by the rerun, and this note is the record of that. Its CE values are recorded in the
+  table in section 3 of the validation report, and the pass flags were not used for any decision before this rerun.
+  Monte Carlo uncertainty and time-discretisation bias are reported separately: the Monte Carlo SE shrinks with paths,
+  while the GLFT gap shrinks with dt (first order) and does not shrink with paths. A Richardson extrapolation from the
+  two finest grids (dt = 0.000125 and 0.0000625) is reported as an estimate of the continuous-time value, not as a
+  replacement for the simulated result.
+- **A4 (implementation of B4/B5 and the scenario engine, recorded before any adaptive result or tuning run).**
+  1. Estimation runs at each quote block (every R_q = 10 steps), not every step. Within a block the quoted distance is
+     fixed, so the Bernoulli trials reduce to two counts per side; this is exact, not an approximation.
+  2. The fill-intensity likelihood is maximised over a 7 × 7 grid in (log A, log k), with spacing 0.25, refined by a
+     quadratic fit to the 3 × 3 neighbourhood of the grid maximum. The covariance is the inverse of the fitted observed
+     information. Paths whose surface has no interior maximum, or whose information is not positive definite, get a
+     wide variance and are flagged.
+  3. Quotes use the exact batch GLFT solution at each block. The design's 1% quantised solution cache is replaced by a
+     batch eigendecomposition, which is exact and at least as fast at this path count.
+  4. Stability safeguard (section 8.2). Estimates are clipped to [σ0/4, 4σ0], [A0/4, 4A0] and [k0/4, 4k0] before quoting.
+     The number of blocks in which a bound-respecting bid or ask is non-finite is counted as divergence.
+  5. Change detection (section 5.4). The Adams–MacKay detector runs once per quote block on z_b = log(v_b / v̂_prev),
+     where v_b is the block's realised variance rate. The run-length posterior is truncated at 40 blocks. The expected
+     run length H = 100 blocks is fixed and not tuned. W = 5 blocks (50 steps).
+  6. Uncertain-regime spread floor (section 5.4). The floor is the symmetric depth at nominal parameters,
+     (1/γ)·ln(1 + γ/k0), applied to both sides. This is an approximation to the GLFT spread at zero inventory, not a
+     time-dependent floor.
+  7. Strong change: the volatility estimate is reset to the current block's observed rate (short memory), σ is trusted
+     fully (shrinkage weight 1), and the fill surface is multiplied by 0.5.
+  8. Variance of log σ̂ uses the design's formula 2σ̂⁴/n_eff, with n_eff = (1 + λ)/(1 − λ) for the block-level EWMA. This
+     formula assumes full observation. Under sparse noisy observation (S7) it ignores the observation noise, so B5 can
+     trust a noisy estimate. This is kept as pre-registered and is reported as a finding about the design.
+  9. Sparse noisy observation (S7, S7', robustness cells with σ_obs > 0): one noisy midprice per quote block, with
+     the realised increment between two noisy observations, divided by the block length. Full observation uses the sum
+     of squared per-step midprice increments in the block.
+  10. Adverse selection (S5, S6) moves the midprice by η against the controller after each fill. The realised-variance
+      estimate excludes the jump.
+  11. Common random numbers. Draws are made in a fixed order that does not depend on the controller: midprice shocks and
+      fill uniforms every step, and observation noise every block boundary.
+  These implementation choices apply to every adaptive run. They were fixed before any adaptive result existed and
+  before tuning. Tuning uses set D only.

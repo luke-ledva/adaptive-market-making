@@ -69,3 +69,37 @@ def glft_value_ce(gamma: float, m: MarketParams, Q: int, T: float) -> float:
     """Analytic optimal certainty equivalent at inventory 0 and time 0: (1/k) ln w_0(T)."""
     w = glft_w(T, gamma, m, Q)
     return float(np.log(w[Q]) / m.k)
+
+
+def glft_offsets_batch(
+    tau: float,
+    sigma: FloatArray,
+    A: FloatArray,
+    k: FloatArray,
+    gamma: float,
+    Q: int,
+) -> tuple[FloatArray, FloatArray]:
+    """Exact GLFT offsets for many parameter sets at once (one eigendecomposition per path).
+
+    Inputs ``sigma``, ``A``, ``k`` have shape (n,). Returns bid and ask offsets of shape (n, 2Q+1), indexed by q + Q,
+    with +inf at the inventory bounds, exactly as ``glft_offsets`` does for a single parameter set.
+    """
+    n = sigma.shape[0]
+    N = 2 * Q + 1
+    qs = np.arange(-Q, Q + 1, dtype=np.float64)
+    alpha = k * gamma * sigma**2 / 2.0
+    eta = A * (1.0 + gamma / k) ** (-(1.0 + k / gamma))
+    M = np.zeros((n, N, N))
+    idx = np.arange(N)
+    M[:, idx, idx] = alpha[:, None] * qs[None, :] ** 2
+    M[:, idx[:-1], idx[:-1] + 1] = -eta[:, None]
+    M[:, idx[:-1] + 1, idx[:-1]] = -eta[:, None]
+    lam, V = np.linalg.eigh(M)
+    c = V.sum(axis=1)  # V^T 1 per path
+    w = np.einsum("nij,nj->ni", V, np.exp(-lam * tau) * c)
+    c0 = np.log1p(gamma / k) / gamma
+    db = np.full((n, N), np.inf)
+    da = np.full((n, N), np.inf)
+    db[:, : N - 1] = np.log(w[:, :-1] / w[:, 1:]) / k[:, None] + c0[:, None]
+    da[:, 1:] = np.log(w[:, 1:] / w[:, :-1]) / k[:, None] + c0[:, None]
+    return db, da
