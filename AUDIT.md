@@ -185,3 +185,12 @@ The locked files were not edited.
   acknowledges overlap with market-maker-rs, and distinguishes the controlled research question from
   execution realism and claims of universal novelty. BENCHMARKS.md spells out the corrected configuration;
   legacy no-config defaults must not be used to reproduce the amended results.
+
+### Completed A6 controller resolution diagnostic
+
+- Fresh diagnostic seed 843063, 2,000 paths per policy and three time grids; physical time scales fixed.
+  All six scenario/grid comparisons favor B5 over B4 and B3 over B5; paired percentile intervals exclude zero.
+  B5−B4 ranges from +6.54 to +7.46. S0 B5−B3 varies from −2.62 to −3.79, so exact effect-size convergence
+  is not established. Only S0 and S2 were tested; no B2 comparisons were made here.
+- Results: `results/resolution/a6_resolution.json`; report: `reports/CONVERGENCE_A6.md`. This diagnostic
+  does not alter the completed A6 experiment, and is not an independent adversarial audit.

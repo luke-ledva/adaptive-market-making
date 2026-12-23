@@ -16,7 +16,7 @@ An uncertainty-aware feedback controller for market making: online estimation, q
 
 B5 uses uncertainty shrinkage and change detection, with explicit identification and clipping diagnostics. The sparse-noise scenario still produces severely biased volatility estimates; the positive difference against B4 is not evidence of successful noise-aware estimation. Robustness cells share simulation randomness and are not independent confirmations. All P&L values are model units, not observed trading returns.
 
-[Corrected results](RESULTS.md) · [Design and amendments](DESIGN.md) · [Audit](AUDIT.md) · [Limitations](LIMITATIONS.md) · [Legacy results (superseded)](reports/LEGACY_RESULTS.md)
+[Corrected results](RESULTS.md) · [A6 resolution diagnostic](reports/CONVERGENCE_A6.md) · [Design and amendments](DESIGN.md) · [Audit](AUDIT.md) · [Limitations](LIMITATIONS.md) · [Legacy results (superseded)](reports/LEGACY_RESULTS.md)
 
 ## Architecture
 

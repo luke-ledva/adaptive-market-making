@@ -1,3 +1,5 @@
+> For the corrected controller diagnostic, see [CONVERGENCE_A6.md](CONVERGENCE_A6.md).
+
 > **Scope:** This report validates the original reduced simulator and legacy adaptive controller comparisons. A6 stateful engine level validation is in `results/validation/a6_stateful.json`. A6 controller-difference convergence has not been rerun.
 
 # Numerical convergence: what it changes and what it does not
