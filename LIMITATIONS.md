@@ -1,3 +1,5 @@
+> **A6 update:** Corrected results are in `RESULTS.md`. The covariance scaling defect and structural rank check were corrected; narrow quote exposure, grid truncation, heuristic fallback uncertainty, noise-contaminated volatility, and absence of observed execution evidence remain. The original convergence and ablations are legacy results, not validation of amended adaptive-controller differences. Both research evaluations were observed; A6 is an amended experiment, not a fresh blind hypothesis test.
+
 # Limitations
 
 Read these before any result in RESULTS.md. They are material to the interpretation.

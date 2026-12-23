@@ -1,0 +1,139 @@
+{
+  "seed": 843062,
+  "paths": 5000,
+  "ra_b3_s0": 60.27924908479978,
+  "tests": [
+    {
+      "hid": "H1",
+      "scenario": "S0",
+      "comparison": "RA(B5)-RA(B3)",
+      "point": -2.977933262392966,
+      "ci95": [
+        -3.671807176251214,
+        -2.3008106735399503
+      ],
+      "p_value": 1.0,
+      "threshold": -1.2055849816959956,
+      "supported": false,
+      "note": "non-inferiority, margin 2% of |RA(B3)|",
+      "q_bh": 1.0
+    },
+    {
+      "hid": "H2",
+      "scenario": "S2",
+      "comparison": "RA(B4)-RA(B3)",
+      "point": -9.368187819818232,
+      "ci95": [
+        -10.293566431629893,
+        -8.424796787494785
+      ],
+      "p_value": 1.0,
+      "threshold": 0.5707810877418691,
+      "supported": false,
+      "note": "",
+      "q_bh": 1.0
+    },
+    {
+      "hid": "H2",
+      "scenario": "S3",
+      "comparison": "RA(B4)-RA(B3)",
+      "point": -7.026803913326297,
+      "ci95": [
+        -7.513104774198312,
+        -6.5281491059145305
+      ],
+      "p_value": 1.0,
+      "threshold": 0.45217547474687414,
+      "supported": false,
+      "note": "",
+      "q_bh": 1.0
+    },
+    {
+      "hid": "H3",
+      "scenario": "S7",
+      "comparison": "RA(B5)-RA(B4)",
+      "point": 1.8058253895346965,
+      "ci95": [
+        1.665118610111263,
+        1.9539005603522623
+      ],
+      "p_value": 0.0,
+      "threshold": 0.5724652773717219,
+      "supported": true,
+      "note": "",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H3",
+      "scenario": "S7p",
+      "comparison": "RA(B5)-RA(B4)",
+      "point": 1.7617930145677718,
+      "ci95": [
+        1.6002120945360354,
+        1.9188347603826597
+      ],
+      "p_value": 0.0,
+      "threshold": 0.5712809968769312,
+      "supported": true,
+      "note": "",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H4",
+      "scenario": "S6",
+      "comparison": "ES5(B5)-ES5(B4)",
+      "point": 14.04087333119525,
+      "ci95": [
+        12.209090719063758,
+        15.934490658142968
+      ],
+      "p_value": 0.0,
+      "threshold": 0.0,
+      "supported": true,
+      "note": "",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H5a",
+      "scenario": "S2",
+      "comparison": "median recovery steps B4 - B5",
+      "point": 0.0,
+      "ci95": [
+        -10.0,
+        0.0
+      ],
+      "p_value": 1.0,
+      "threshold": 20.0,
+      "supported": false,
+      "note": "faster by at least 20 steps",
+      "q_bh": 1.0
+    },
+    {
+      "hid": "H5b",
+      "scenario": "S0",
+      "comparison": "false strong detections per 1000 steps",
+      "point": 0.5466583229036296,
+      "ci95": [
+        0.5435294117647059,
+        0.5500125156445557
+      ],
+      "p_value": 0.0,
+      "threshold": 1.0,
+      "supported": true,
+      "note": "limit: at most 1 per 1000 steps",
+      "q_bh": 0.0
+    },
+    {
+      "hid": "H6",
+      "scenario": "fixed grid",
+      "comparison": "fraction B5>B4",
+      "point": 1.0,
+      "ci95": null,
+      "p_value": 1.0,
+      "threshold": 0.75,
+      "supported": true,
+      "note": "Descriptive threshold; conservative p=1 in nine-member BH family; nominal sign p separate.",
+      "q_bh": 1.0
+    }
+  ]
+}

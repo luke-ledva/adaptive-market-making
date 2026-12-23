@@ -22,7 +22,7 @@ demo:
 	$(PY) -c "import sys; sys.path.insert(0,'src'); from amm.glft import glft_value_ce; from amm.params import MarketParams; print('analytic GLFT CE (gamma=0.1, Q=10):', round(glft_value_ce(0.1, MarketParams(), 10, 1.0), 3))"
 
 results:
-	@echo "Results are written by scripts/ into results/; no final evaluation has been run yet."
+	@echo "Corrected A6 results: RESULTS.md and results/a6/; regenerate via scripts/evaluate_a6.py."
 
 dashboard:
 	$(PY) -m streamlit run dashboard/app.py --server.headless true --server.port 8501

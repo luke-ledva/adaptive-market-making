@@ -153,3 +153,21 @@ The locked files were not edited.
   B2 RA 60.993 and B3 RA 63.782; with suspension, B2 RA 60.909 and B3 RA 59.654. This isolates the risk-layer
   effect rather than attributing it to the objective or liquidation charge. Machine-readable validation is
   `results/validation/a6_stateful.json`.
+
+### A6 completed evaluation and reporting cross-check (23 December 2026)
+
+- The 48 primary policy/scenario checkpoints and 48 robustness cells completed on the frozen code and seed
+  843062. `scripts/check_a6_outputs.py` verifies the source digest, primary checkpoint summaries, independently
+  recomputed mean/SD/RA/ES5, 32 comparison points, H1–H4 points, BH arithmetic and robustness summaries.
+  This is a separate arithmetic check by the implementing assistant, not a fresh external adversarial audit.
+- Corrected B5 exceeds B4 in all eight primary scenarios and all 48 robustness cells, but never exceeds B2
+  and exceeds B3 in only one noise-contaminated scenario. The stationary non-inferiority claim fails.
+  Relative stress-risk improvement is not evidence of beating the static alternatives.
+- S7 and S7p volatility estimates remain severely inflated and the volatility cap binds in most blocks.
+  These are unresolved limitations, not evidence of robust volatility inference.
+- All corrected result files are under `results/a6/`; `RESULTS.md` and README now foreground A6.
+  `reports/LEGACY_RESULTS.md` retains the original report, and legacy ablations/convergence are explicitly labeled.
+  No additional parameter tuning or result-driven simulations were performed during reporting.
+- A6-specific controller-difference resolution robustness and a fresh independent audit are still open.
+  Legacy resolution checks cannot substitute for amended-controller convergence.
+  The original and amended evaluations are both observed; neither is a new blind confirmatory test.

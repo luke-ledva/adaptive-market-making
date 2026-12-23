@@ -1,38 +1,22 @@
-> **Research status: post-audit correction in progress.** Original B5 results are superseded for inference;
-> see [AUDIT.md](AUDIT.md) and Amendment A6 in [DESIGN.md](DESIGN.md). Do not treat the legacy figures as corrected results.
-
 # Adaptive Market-Making Control System
 
-A pre-registered, closed-loop study of whether an uncertainty-aware market-making controller can detect regime changes,
-update its assumptions, and improve risk-adjusted performance over fixed-parameter models.
+An uncertainty-aware feedback controller for market making: online estimation, quote control and risk under nonstationary conditions. This is a simulation research project, not a live trading system.
 
-> **Status: local, not published, not publication-ready.** The locked final evaluation is complete, but an independent audit
-> found a covariance-scale defect in the fill-intensity estimator that affects the headline B5 results. A correction requires
-> a pre-registered amendment and a new locked run. Read [AUDIT.md](AUDIT.md) and [LIMITATIONS.md](LIMITATIONS.md) before interpreting any result.
+**Result: adaptation is costly when its model parameters are poorly identified.** The amended controller consistently improves over naive adaptation but does not beat the conventional static Avellaneda–Stoikov baseline. A post-run audit exposed a covariance defect; the corrected experiment transparently supersedes the initial findings.
 
-[Legacy risk-adjusted outcomes (superseded for B5)](reports/figures/ra_by_scenario.png)
+![Corrected A6 risk-adjusted outcomes](reports/figures/a6_ra_by_scenario.png)
 
-## Executive summary
+| Corrected evaluation | Findings |
+|---|---|
+| B5 vs naive B4 | 8/8 primary scenarios; 48/48 fixed robustness cells |
+| B5 vs static B2 / B3 | 0/8 and 1/8 respectively |
+| Stationary non-inferiority to B3 | Failed: RA difference −2.98, 95% CI [−3.67, −2.30] |
+| Combined-stress tail risk vs B4 | ES5 improvement +14.04 model units |
+| Numerical validation | Stateful unconstrained CE 63.945 vs analytic 64.128 (0.286% gap) |
 
-- **The stateful engine now passes the analytic tolerance with suspension disabled.** At the primary time step, 100,000
-  paths and zero liquidation cost, CE is 63.945 versus 64.128 (0.286% gap). With suspension enabled, the same
-  theoretical comparison is not applicable: the common risk layer changes the policy. See [reports/CONVERGENCE.md](reports/CONVERGENCE.md) and [AUDIT.md](AUDIT.md).
-- **The B5 advantage is not established.** The locked B5 results (including its lead over static GLFT in S2 and the
-  non-inferiority claim in S0) run through a covariance defect in the fill estimator. In a 400-path diagnostic with corrected
-  scaling, B5 falls below static GLFT in S0 and S2. Against static Avellaneda–Stoikov, B5 does not beat the baseline under the
-  locked outcome either way. The B2 > B3 reversal in S0 is due to the suspension rule, not the liquidation charge. See [reports/B5_COMPARISON.md](reports/B5_COMPARISON.md).
-  An exploratory run at adverse-selection η = 0.4 (outside the locked grid, not pre-registered) shows a larger B5 lead over
-  static GLFT and a negative result for B4; this needs its own confirmatory design before any claim.
-- **Fill-intensity estimation is the bottleneck, and it is partly defective.** Identification of `(A, k)` is limited by
-  quote-distance variation (a mathematical ridge). The frozen estimator also has a covariance-scale and grid-truncation
-  defect, now disclosed. The locked results are unchanged. See [reports/ESTIMATOR_VALIDATION.md](reports/ESTIMATOR_VALIDATION.md).
-- **Calibration is descriptive only.** Public order-book recordings (about 0.7 hours, one venue) give volatility, spread and
-  depth context. They cannot establish counterfactual fill probabilities, so no execution claim is made from them.
-  See [reports/CALIBRATION.md](reports/CALIBRATION.md).
-- **Positioning.** Queue-position and latency realism are out of scope; HftBacktest and ABIDES cover those. This project's
-  contribution is the pre-registered, paired, identification-aware evaluation. See [reports/COMPETITIVE_BENCHMARKING.md](reports/COMPETITIVE_BENCHMARKING.md).
+B5 uses uncertainty shrinkage and change detection, with explicit identification and clipping diagnostics. The sparse-noise scenario still produces severely biased volatility estimates; the positive difference against B4 is not evidence of successful noise-aware estimation. Robustness cells share simulation randomness and are not independent confirmations. All P&L values are model units, not observed trading returns.
 
-Full results: [RESULTS.md](RESULTS.md). Limitations: [LIMITATIONS.md](LIMITATIONS.md). Audit record: [AUDIT.md](AUDIT.md).
+[Corrected results](RESULTS.md) · [Design and amendments](DESIGN.md) · [Audit](AUDIT.md) · [Limitations](LIMITATIONS.md) · [Legacy results (superseded)](reports/LEGACY_RESULTS.md)
 
 ## Architecture
 
@@ -58,7 +42,7 @@ flowchart LR
 
 An interactive Streamlit dashboard runs the real simulation engine on demand. It shows the controllers' volatility
 estimates against the true path, change-probability output, and P&L distributions, under user-chosen scenario, risk
-aversion, liquidation cost and fill-estimator variant. It is an exploratory sandbox; the pre-registered results are not
+aversion, liquidation cost and fill-estimator variant. It is an exploratory sandbox; the amended evaluation results are not
 regenerated by it.
 
 ```bash
@@ -82,7 +66,7 @@ make dashboard                                       # opens http://localhost:85
 
 ## Reproduce
 
-Clean-clone reproduction (tests, lint, types, one locked cell):
+Clean-clone reproduction (tests, lint, types, analytic demo):
 
 ```bash
 git clone <repository> adaptive-market-making && cd adaptive-market-making
@@ -99,10 +83,12 @@ Analytic validation across four time steps (about 7 minutes):
 make validate
 ```
 
-Locked results (about 2.5 hours on one machine), using the frozen configuration in `configs/frozen.yaml`:
+Amended A6 results (approximately 2–3 hours; resumes completed cells):
 
 ```bash
-.venv/bin/python scripts/evaluate.py --set L --paths 5000 --robust
+.venv/bin/python scripts/evaluate_a6.py --paths 5000 --seed 843062 --out results/a6
+.venv/bin/python scripts/check_a6_outputs.py  # requires regenerated local raw checkpoints
+.venv/bin/python scripts/report_a6.py
 ```
 
 Exploratory analyses (labelled exploratory in outputs):
@@ -110,6 +96,7 @@ Exploratory analyses (labelled exploratory in outputs):
 ```bash
 .venv/bin/python scripts/estimator_validation.py
 .venv/bin/python scripts/sensitivity_and_coverage.py
+# Legacy figures only (not the A6 results):
 .venv/bin/python scripts/make_figures.py
 ```
 

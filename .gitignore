@@ -21,3 +21,6 @@ results/**/raw/
 results/a6_smoke/
 results/a6_run.log
 results/validation/a6_validation.log
+
+# Resumable intermediate summaries (completed summaries are tracked)
+results/a6/*_partial.json

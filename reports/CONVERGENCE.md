@@ -1,3 +1,5 @@
+> **Scope:** This report validates the original reduced simulator and legacy adaptive controller comparisons. A6 stateful engine level validation is in `results/validation/a6_stateful.json`. A6 controller-difference convergence has not been rerun.
+
 # Numerical convergence: what it changes and what it does not
 
 This is a research result, not a footnote. It answers one question: does the simulator's time discretisation change the

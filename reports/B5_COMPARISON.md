@@ -1,3 +1,5 @@
+> **Legacy comparison only:** This report describes the defective v1 controller; do not use its comparisons to characterize A6. The corrected head-to-head table and limitations are in [RESULTS.md](../RESULTS.md).
+
 > **Read with AUDIT.md.** The independent audit found a covariance-scale defect that drives the B5 gains reported below. The
 > B5-vs-B3 and B5-vs-B4 statements here describe the defective configuration and are superseded by the audit's corrected diagnostic
 > (B5 below B3 in S0 and S2 at 400 paths). Treat them as unconfirmed.
