@@ -1,0 +1,125 @@
+{
+  "estimator": [
+    {
+      "distance_sd": 0.0,
+      "known_A": 140.0,
+      "known_k": 1.5,
+      "grid_fit": [
+        4.941642422609304,
+        0.4054651081081644
+      ],
+      "mle": [
+        4.938502136139999,
+        0.40860504070636566
+      ],
+      "mle_converged": true,
+      "identified": false,
+      "grid_nll": 1573.1577597957207,
+      "mle_nll": 1573.152721815518,
+      "weight_factor": 0.6013880436366574,
+      "reported_covariance_entries": [
+        0.765625,
+        0.0,
+        0.765625
+      ]
+    },
+    {
+      "distance_sd": 0.05,
+      "known_A": 140.0,
+      "known_k": 1.5,
+      "grid_fit": [
+        4.941642422609304,
+        0.44191592311070194
+      ],
+      "mle": [
+        5.691642422609304,
+        0.9813613856008584
+      ],
+      "mle_converged": true,
+      "identified": true,
+      "grid_nll": 1585.2981391227381,
+      "mle_nll": 1583.9899712376105,
+      "weight_factor": 0.6013880436366574,
+      "reported_covariance_entries": [
+        0.05107302009119813,
+        0.03980804082861461,
+        0.03249853917326526
+      ]
+    },
+    {
+      "distance_sd": 0.4,
+      "known_A": 140.0,
+      "known_k": 1.5,
+      "grid_fit": [
+        4.958060968385365,
+        0.42180631458197587
+      ],
+      "mle": [
+        4.984038935368982,
+        0.44454960559100304
+      ],
+      "mle_converged": true,
+      "identified": true,
+      "grid_nll": 1819.230713514587,
+      "mle_nll": 1819.1912303237327,
+      "weight_factor": 0.6013880436366574,
+      "reported_covariance_entries": [
+        0.00519279962093355,
+        0.005038124290589242,
+        0.007701113532120195
+      ]
+    }
+  ],
+  "engine": [
+    {
+      "suspension": false,
+      "paths": 100000,
+      "CE": 63.94491520997997,
+      "CE_se": 0.030846929808466098,
+      "analytic_unconstrained_CE": 64.12848015512952,
+      "relative_gap": 0.0028624558808427107,
+      "RA": 63.87238583762922,
+      "mean_suspended_steps": 0.0
+    },
+    {
+      "suspension": true,
+      "paths": 100000,
+      "CE": 44.9736451030371,
+      "CE_se": 0.5576451839668297,
+      "analytic_unconstrained_CE": 64.12848015512952,
+      "relative_gap": 0.29869466742009265,
+      "RA": 60.00416371925392,
+      "mean_suspended_steps": 141.31649
+    }
+  ],
+  "risk_layer_rankings": [
+    {
+      "policy": "B2",
+      "suspension": false,
+      "liquidation_cost": 0.05,
+      "RA": 60.992646264194455,
+      "mean_suspended_steps": 0.0
+    },
+    {
+      "policy": "B3",
+      "suspension": false,
+      "liquidation_cost": 0.05,
+      "RA": 63.781745340275414,
+      "mean_suspended_steps": 0.0
+    },
+    {
+      "policy": "B2",
+      "suspension": true,
+      "liquidation_cost": 0.05,
+      "RA": 60.90855577241202,
+      "mean_suspended_steps": 4.97825
+    },
+    {
+      "policy": "B3",
+      "suspension": true,
+      "liquidation_cost": 0.05,
+      "RA": 59.65443609014261,
+      "mean_suspended_steps": 147.3403
+    }
+  ]
+}

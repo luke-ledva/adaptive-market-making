@@ -34,7 +34,8 @@ M = MarketParams()
 out: dict[str, object] = {"paths": PATHS, "seed": SEED, "resolutions": []}
 for dt in RESOLUTIONS:
     factor = PRIMARY_DT / dt  # steps per unit of primary-grid steps
-    env = EnvConfig(dt=dt, c_liq=0.05, gamma=GAMMA, quote_steps=int(round(PRIMARY_RQ * factor)))
+    env = EnvConfig(dt=dt, c_liq=0.05, gamma=GAMMA, quote_steps=int(round(PRIMARY_RQ * factor)),
+                    cap_steps=int(round(200 * factor)))
     block: dict[str, object] = {"dt": dt, "quote_steps": env.quote_steps, "scenarios": {}}
     for scn_name in ["S0", "S2"]:
         scn = build(scn_name, env, M)

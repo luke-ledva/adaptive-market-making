@@ -1,3 +1,7 @@
+> **SUPERSEDED FOR B5:** These are the original locked v1 results. The independent audit found a critical covariance
+> defect and a confounded sparse-volatility experiment. Do not cite B5 results as valid evidence. Amendment A6
+> and the separate corrected evaluation are documented in DESIGN.md and AUDIT.md.
+
 # Results
 
 Locked final evaluation: seed set L (20,000 onward), 5,000 paths per scenario and policy, γ = 0.1, primary resolution

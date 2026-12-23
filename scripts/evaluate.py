@@ -61,6 +61,12 @@ def summarise(r: object, name: str, scn_name: str) -> dict[str, float]:
     }
     if r.divergent_blocks is not None:
         out["divergent_block_mean"] = float(r.divergent_blocks.mean())
+    if r.unidentified_blocks is not None:
+        out["unidentified_blocks_mean"] = float(r.unidentified_blocks.mean())
+    if r.clip_counts is not None and r.clip_excess is not None:
+        for j, name in enumerate(("sigma", "A", "k")):
+            out[f"clip_{name}_blocks_mean"] = float(r.clip_counts[:, j].mean())
+            out[f"clip_{name}_nominal_excess_sum_mean"] = float(r.clip_excess[:, j].mean())
     return out
 
 
@@ -102,7 +108,7 @@ def _pnl(store: dict[str, FloatArray], scn: str, pol: str) -> FloatArray:
     return store[f"{scn}__{pol}"]
 
 
-def hypotheses(store: dict[str, FloatArray], paths: int, seed: int) -> dict[str, object]:  # noqa: C901
+def hypotheses(store: dict[str, FloatArray], paths: int, seed: int, *, amended: bool = False) -> dict[str, object]:  # noqa: C901
     tests: list[TestResult] = []
     b3_s0 = _pnl(store, "S0", "B3")
     ra_b3 = risk_adjusted(b3_s0, GAMMA)
@@ -118,7 +124,7 @@ def hypotheses(store: dict[str, FloatArray], paths: int, seed: int) -> dict[str,
         d, point, _ = paired_index_bootstrap(_pnl(store, scn, "B4"), _pnl(store, scn, "B3"), "ra", GAMMA, N_BOOT, seed)
         lo, hi = ci(d)
         p = one_sided_p(d, "greater")
-        eff = 0.01 * abs(ra_b3)
+        eff = 0.01 * abs(risk_adjusted(_pnl(store, scn, "B3"), GAMMA)) if amended else 0.01 * abs(ra_b3)
         tests.append(TestResult("H2", scn, "RA(B4)-RA(B3)", point, (lo, hi), p, eff,
                                 bool(p < 0.05 and point >= eff and lo > 0)))
     # H3: uncertainty awareness, B5 vs B4 on S7 and S7p

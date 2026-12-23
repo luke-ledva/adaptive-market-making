@@ -45,6 +45,8 @@ def frozen() -> dict[str, dict[str, object]]:
 
 def adaptive_cfg(name: str, variant: str) -> AdaptiveConfig:
     base = AdaptiveConfig(**{k: v for k, v in frozen()[name].items()})
+    if variant == "A6 amended (corrected, 7-point grid)":
+        return replace(base, grid_variance="a6")
     if variant == "v2 exploratory (corrected variance, 13-point grid)":
         return replace(base, grid_n=13, grid_variance="corrected")
     return base
@@ -101,7 +103,8 @@ def main() -> None:
         eta = st.slider("η (mid move per fill)", 0.0, 0.5, 0.2, 0.05) if eta_on else None
         st.header("Controllers")
         policies = st.multiselect("Policies", ["B1", "B2", "B3", "B4", "B5", "B6"], default=["B3", "B4", "B5"])
-        variant = st.radio("Adaptive estimator", ["v1 frozen (as pre-registered)",
+        variant = st.radio("Adaptive estimator", ["A6 amended (corrected, 7-point grid)",
+                                                 "v1 legacy (covariance defect; superseded)",
                                                  "v2 exploratory (corrected variance, 13-point grid)"])
         st.header("Simulation")
         paths = st.slider("Paths", 100, 2000, 500, 100)

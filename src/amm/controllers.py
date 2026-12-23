@@ -18,7 +18,8 @@ from .estimators import (
     LK0,
     Grid,
     block_loglik,
-    fit_surface,
+    exposure_rank_check,
+    fit_surface_diagnostics,
     normal_gamma_predictive,
 )
 from .glft import as_offsets, glft_offsets, glft_offsets_batch, symmetric_depth
@@ -153,6 +154,13 @@ class AdaptiveController:
         self.k_q = np.full(n, float(np.exp(LK0)))
         self.floor_flag = np.zeros(n, dtype=bool)
         self.divergent_blocks = np.zeros(n, dtype=np.int64)
+        self.unidentified_blocks = np.zeros(n, dtype=np.int64)
+        self.clip_counts = np.zeros((n, 3), dtype=np.int64)
+        self.clip_excess = np.zeros((n, 3))
+        self.weight_sum = np.zeros(n)
+        self.weight_sq_sum = np.zeros(n)
+        self.dist_sum = np.zeros(n)
+        self.dist_sq_sum = np.zeros(n)
         self.floor_offset = symmetric_depth(env.gamma, np.exp(LK0))
         self.sigma_hist: list[FloatArray] = []
         self.p_hist: list[FloatArray] = []
@@ -173,11 +181,16 @@ class AdaptiveController:
     def begin_block(self, q: IntArray, tau: float, truth: Truth) -> tuple[FloatArray, FloatArray]:
         Q, g = self.env.Q, self.env.gamma
         # stability safeguard (DESIGN section 8.2): estimates are clipped to a bounded range around the nominal values
-        self.sig_q = np.clip(self.sig_q, 2.0 / 4.0, 2.0 * 4.0)
-        self.A_q = np.clip(self.A_q, 140.0 / 4.0, 140.0 * 4.0)
-        self.k_q = np.clip(self.k_q, 1.5 / 4.0, 1.5 * 4.0)
+        original = np.column_stack([self.sig_q, self.A_q, self.k_q])
+        nominal = np.array([2.0, 140.0, 1.5])
+        clipped = np.clip(original, nominal / 4.0, nominal * 4.0)
+        self.clip_counts += (original != clipped).astype(np.int64)
+        self.clip_excess += np.abs(original - clipped) / nominal
+        self.sig_q, self.A_q, self.k_q = clipped.T
         db_all, da_all = glft_offsets_batch(tau, self.sig_q, self.A_q, self.k_q, g, Q)
-        bad = ~np.isfinite(db_all[np.arange(q.shape[0]), q + Q]) & (np.abs(q) < Q)
+        bad = ((~np.isfinite(db_all[np.arange(q.shape[0]), q + Q])) & (q < Q)) | (
+            (~np.isfinite(da_all[np.arange(q.shape[0]), q + Q])) & (q > -Q)
+        )
         self.divergent_blocks += bad.astype(np.int64)
         db = _select(db_all, q, Q)
         da = _select(da_all, q, Q)
@@ -197,6 +210,15 @@ class AdaptiveController:
         self.surf = self.rho_fill * self.surf + block_loglik(
             stats.delta_bid, stats.n_bid, stats.y_bid, self.dt, self.grid
         ) + block_loglik(stats.delta_ask, stats.n_ask, stats.y_ask, self.dt, self.grid)
+        # Track actual forgetting weights including resets. The ratio of squared to linear weights
+        # is the scalar sandwich correction under approximately homogeneous block information.
+        active_trials = stats.n_bid + stats.n_ask
+        self.weight_sum = self.rho_fill * self.weight_sum + active_trials
+        self.weight_sq_sum = self.rho_fill**2 * self.weight_sq_sum + active_trials
+        db = np.where(stats.n_bid > 0, stats.delta_bid, 0.0)
+        da = np.where(stats.n_ask > 0, stats.delta_ask, 0.0)
+        self.dist_sum = self.rho_fill * self.dist_sum + stats.n_bid * db + stats.n_ask * da
+        self.dist_sq_sum = self.rho_fill * self.dist_sq_sum + stats.n_bid * db**2 + stats.n_ask * da**2
         strong = np.zeros(self.n, dtype=bool)
         unc = np.zeros(self.n, dtype=bool)
         if self.mode == "B5":
@@ -208,11 +230,18 @@ class AdaptiveController:
             # strong change: short volatility memory (trust the current block) and short fill memory
             self.vol_var = np.where(strong, stats.vol_sq, self.vol_var)
             self.surf = np.where(strong[:, None], c.strong_fill_scale * self.surf, self.surf)
+            self.dist_sum = np.where(strong, c.strong_fill_scale * self.dist_sum, self.dist_sum)
+            self.dist_sq_sum = np.where(strong, c.strong_fill_scale * self.dist_sq_sum, self.dist_sq_sum)
+            self.weight_sum = np.where(strong, c.strong_fill_scale * self.weight_sum, self.weight_sum)
+            self.weight_sq_sum = np.where(strong, c.strong_fill_scale**2 * self.weight_sq_sum, self.weight_sq_sum)
             self.p_hist.append(p)
             self.strong_hist.append(strong)
         self.sigma_hist.append(np.sqrt(self.vol_var))
         # 4. estimates and their uncertainty
-        la, lk, cov_aa, cov_kk, _cov = fit_surface(self.surf, self.grid)
+        factor = np.divide(self.weight_sq_sum, self.weight_sum, out=np.ones(self.n), where=self.weight_sum > 0)
+        rank_ok = exposure_rank_check(self.weight_sum, self.dist_sum, self.dist_sq_sum)
+        la, lk, cov_aa, cov_kk, _cov, identified = fit_surface_diagnostics(self.surf, self.grid, factor, rank_ok)
+        self.unidentified_blocks += ~identified
         if not c.estimate_fill:
             la = np.full(self.n, LA0)
             lk = np.full(self.n, LK0)

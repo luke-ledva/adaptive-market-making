@@ -75,14 +75,15 @@ def block_loglik(
     return np.where(active[:, None], ll, 0.0)
 
 
-def fit_surface(
-    surface: FloatArray, grid: Grid = V1_GRID
-) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
+def fit_surface_diagnostics(
+    surface: FloatArray, grid: Grid = V1_GRID, information_factor: FloatArray | float = 1.0,
+    exposure_identified: NDArray[np.bool_] | None = None,
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray, NDArray[np.bool_]]:
     """Maximise the accumulated surface over (log A, log k) with a local quadratic refinement.
 
-    Returns (logA_hat, logk_hat, var_logA, var_logk, cov_matrix_entries). A path is identified when its grid maximum is
-    interior and the fitted observed information is positive definite. Other paths fall back to the grid maximum with
-    a wide variance and are flagged by the caller (variance above 1 in log units).
+    Returns (logA, logk, var_logA, var_logk, covariance entries, identified). The flag requires an interior
+    maximum, positive-definite observed information, and condition <= 1e4. A6 uses the flag for fallback;
+    the legacy modes preserve their original positive-definiteness-only refinement.
     """
     n_pts, h = grid.n, grid.h
     offs = np.array([(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
@@ -103,36 +104,55 @@ def fit_surface(
     d = -2.0 * coef[:, 5]
     det = a * d - b * b
     posdef = interior & (a > 0) & (det > 0)
-    safe_det = np.where(posdef, det, 1.0)
+    # For a symmetric 2x2 information matrix, condition = lambda_max^2 / det.
+    # This avoids cancellation when estimating the smaller eigenvalue.
+    lam_max = 0.5 * (a + d + np.hypot(a - d, 2.0 * b))
+    identified = posdef & (lam_max**2 <= 1e4 * np.maximum(det, 0.0))
+    if exposure_identified is not None:
+        identified &= exposure_identified
+    usable = identified if grid.variance == "a6" else posdef
+    safe_det = np.where(usable, det, 1.0)
     # vertex in grid units: x = Info^{-1} g, with Info = [[a, b], [b, d]] in grid units
     x1 = np.clip((d * g[:, 0] - b * g[:, 1]) / safe_det, -1.0, 1.0)
     x2 = np.clip((-b * g[:, 0] + a * g[:, 1]) / safe_det, -1.0, 1.0)
     la_grid = grid.la_axis[ic]
     lk_grid = grid.lk_axis[jc]
-    la_hat = np.where(posdef, la_grid + h * x1, grid.la_axis[i])
-    lk_hat = np.where(posdef, lk_grid + h * x2, grid.lk_axis[j])
+    la_hat = np.where(usable, la_grid + h * x1, grid.la_axis[i])
+    lk_hat = np.where(usable, lk_grid + h * x2, grid.lk_axis[j])
     inv_aa = d / safe_det  # Info^{-1} entries in grid units
     inv_kk = a / safe_det
     inv_ak = -b / safe_det
+    scale: FloatArray | float
     if grid.variance == "legacy":
         # frozen v1 scaling (divides by h^2): kept only to reproduce the locked run. See amendment A6.
         scale = 1.0 / h**2
         fallback = 4.0 / h**2
-    elif grid.variance == "corrected":
+    elif grid.variance in {"corrected", "a6"}:
         scale = h**2  # Cov(theta) = h^2 * Info_x^{-1} for theta = h * x
-        fallback = (n_pts * h / 2.0) ** 2  # variance of a uniform spread over the grid range
+        fallback = (n_pts * h / 2.0) ** 2  # heuristic squared half-width, NOT an estimated covariance
+        if grid.variance == "a6":
+            scale = scale * information_factor
     else:
         raise ValueError(f"unknown variance mode {grid.variance}")
-    cov_aa = np.where(posdef, inv_aa, fallback / scale) * scale
-    cov_kk = np.where(posdef, inv_kk, fallback / scale) * scale
-    cov_ak = np.where(posdef, inv_ak, 0.0) * scale
+    cov_aa = np.where(usable, inv_aa * scale, fallback)
+    cov_kk = np.where(usable, inv_kk * scale, fallback)
+    cov_ak = np.where(usable, inv_ak * scale, 0.0)
     return (
         np.asarray(la_hat, dtype=np.float64),
         np.asarray(lk_hat, dtype=np.float64),
         np.asarray(cov_aa, dtype=np.float64),
         np.asarray(cov_kk, dtype=np.float64),
         np.stack([cov_aa, cov_ak, cov_kk], axis=1).astype(np.float64),
+        np.asarray(identified, dtype=np.bool_),
     )
+
+
+def fit_surface(
+    surface: FloatArray, grid: Grid = V1_GRID,
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Compatibility wrapper; legacy and exploratory modes retain their original estimates."""
+    la, lk, va, vk, cov, _ = fit_surface_diagnostics(surface, grid)
+    return la, lk, va, vk, cov
 
 
 def normal_gamma_predictive(
@@ -148,3 +168,15 @@ def normal_gamma_predictive(
         - (df + 1.0) / 2.0 * np.log1p((z - mu) ** 2 / (df * scale2)),
         dtype=np.float64,
     )
+
+
+def exposure_rank_check(weight: FloatArray, first: FloatArray, second: FloatArray) -> NDArray[np.bool_]:
+    """Reject structural rank loss in the exposure design (constant quote distance).
+
+    This weighted Gram matrix at nominal k is a rank diagnostic, not the observed information;
+    the separate local observed-information condition check is still applied.
+    """
+    a, b, d = weight, -np.exp(LK0) * first, np.exp(2 * LK0) * second
+    det = a * d - b * b
+    largest = 0.5 * (a + d + np.hypot(a - d, 2 * b))
+    return np.asarray((a > 0) & (det > 0) & (largest**2 <= 1e4 * np.maximum(det, 0.0)), dtype=np.bool_)

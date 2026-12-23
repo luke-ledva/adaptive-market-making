@@ -1,3 +1,6 @@
+> **Research status: post-audit correction in progress.** Original B5 results are superseded for inference;
+> see [AUDIT.md](AUDIT.md) and Amendment A6 in [DESIGN.md](DESIGN.md). Do not treat the legacy figures as corrected results.
+
 # Adaptive Market-Making Control System
 
 A pre-registered, closed-loop study of whether an uncertainty-aware market-making controller can detect regime changes,
@@ -7,13 +10,13 @@ update its assumptions, and improve risk-adjusted performance over fixed-paramet
 > found a covariance-scale defect in the fill-intensity estimator that affects the headline B5 results. A correction requires
 > a pre-registered amendment and a new locked run. Read [AUDIT.md](AUDIT.md) and [LIMITATIONS.md](LIMITATIONS.md) before interpreting any result.
 
-![Risk-adjusted outcome by scenario](reports/figures/ra_by_scenario.png)
+[Legacy risk-adjusted outcomes (superseded for B5)](reports/figures/ra_by_scenario.png)
 
 ## Executive summary
 
-- **The analytic check covers only the reduced simulator.** The pre-registered GLFT check (0.32% at the primary time step)
-  uses the table-based simulator without suspension or adverse selection. The full engine that produces the B1–B6 results is
-  32% below analytic CE at c_liq = 0, because of the suspension rule. See [reports/CONVERGENCE.md](reports/CONVERGENCE.md) and [AUDIT.md](AUDIT.md).
+- **The stateful engine now passes the analytic tolerance with suspension disabled.** At the primary time step, 100,000
+  paths and zero liquidation cost, CE is 63.945 versus 64.128 (0.286% gap). With suspension enabled, the same
+  theoretical comparison is not applicable: the common risk layer changes the policy. See [reports/CONVERGENCE.md](reports/CONVERGENCE.md) and [AUDIT.md](AUDIT.md).
 - **The B5 advantage is not established.** The locked B5 results (including its lead over static GLFT in S2 and the
   non-inferiority claim in S0) run through a covariance defect in the fill estimator. In a 400-path diagnostic with corrected
   scaling, B5 falls below static GLFT in S0 and S2. Against static Avellaneda–Stoikov, B5 does not beat the baseline under the

@@ -30,10 +30,12 @@ class EnvConfig:
     Q: int = 10
     c_liq: float = 0.05
     gamma: float = 0.1
+    suspension: bool = True  # disable only for analytic validation, not the research comparison
+    cap_steps: int = 200
     quote_steps: int = 10  # quote update interval R_q in steps (block length)
 
     def __post_init__(self) -> None:
-        if self.quote_steps < 1:
+        if self.quote_steps < 1 or self.cap_steps < 1:
             raise ValueError("quote_steps must be positive")
         if self.dt <= 0 or self.T <= 0 or self.Q < 1:
             raise ValueError("invalid time grid or inventory bound")

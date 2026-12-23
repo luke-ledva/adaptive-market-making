@@ -324,3 +324,28 @@ Hypothesis outcomes are reported from set L only. Set V is reported as a consist
   blocks in which clipping was active was not recorded. (e) B2 (static Avellaneda–Stoikov) has higher RA than B3 in S0;
   B3 is optimal for CARA certainty equivalent without liquidation cost, not for RA with a liquidation charge. The
   pre-registered reference (B3) is kept.
+
+- **A6 (post-independent-audit amendment; before amended evaluation; original locked experiment spent).**
+  Preserve the original `results/l` and frozen configuration. A fresh simulation with base RNG seed 843062,
+  5,000 independent vectorized paths per policy and scenario, and the same 48 perturbations uses
+  `configs/frozen_a6.yaml`. No hyperparameter retuning. The original frozen settings were selected using the
+  defective implementation, a limitation of this correction. `scripts/evaluate_a6.py` checkpoints each cell and
+  verifies source/config hashes on resume; original raw files remain in the source repo. The A6 results are not a
+  previously untouched hypothesis test: the original conclusions were already observed.
+  - Correct fill covariance from grid to log-parameter units: H_grid^-1 h². Approximate the weighted-likelihood
+    sandwich by multiplication with Σ w² n / Σ w n, where n counts active trials; track strong-reset weights exactly.
+    This scalar assumes comparable information per trial and is not a calibrated covariance under nonstationarity.
+    The existing corrected-mode fallback (squared grid half-width, not statistical variance) is retained for all
+    ill-conditioned, boundary, or non-PD fits; record flags (condition > 10^4). The pre-run synthetic check
+    revealed spurious local curvature for a constant quote distance. Also reject a rank-deficient exposure Gram
+    matrix using the same threshold (nominal k, forgetting-weighted active quote-distance moments). This is
+    a structural rank safeguard, not exact Fisher information. No wider-grid tuning.
+  - Count clipping and relative excess for σ, A, k, plus unidentified blocks and non-finite active quotes on both sides.
+    Sparse noisy volatility estimation remains as specified in A4; it is intentionally not corrected in A6.
+  - The stateful engine offers a suspension-off flag solely for analytic validation at zero liquidation charge;
+    all primary experiments preserve the common suspension and liquidation layer. Physical duration of cap
+    suspension is scaled in finer-grid diagnostics. H2 effect threshold uses the same-scenario reference as §6.3.
+  - The H6 fixed perturbation cells share common random numbers and are not independent Bernoulli draws; report
+    the pre-specified fraction and median descriptively, with nominal sign-test p labelled invalid for inference.
+    Include H6 conservatively as p=1 in the nine-entry BH family; do not infer significance from the nominal p.
+    Retain the original H6 descriptive threshold. B5 vs B2/B3/B4/B6 intervals are exploratory.

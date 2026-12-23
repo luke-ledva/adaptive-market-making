@@ -131,3 +131,25 @@ The locked files were not edited.
   DESIGN §5.1. It is a documented deviation, not the pre-registered rule.
 - RESULTS.md still carries the original headline B5 claims. It must not be cited for B5 until the amendment and rerun
   are done.
+
+### A6 correction work (local working clone; amended evaluation not yet complete)
+
+- Original locked outputs preserved at `results/l/` and in source commit `de46684`; the original B5 claims are superseded.
+- Grid covariance transform corrected in A6, including the weighted-trial scalar sandwich factor; new tests
+  compare exact quadratic curvature at two grid widths. The flag rejects poorly conditioned local information
+  and a structurally ill-conditioned active-exposure Gram matrix. Grid-boundary fallback is a heuristic, not
+  calibrated uncertainty. The independent numerical fit on the high-variation synthetic dataset agrees approximately
+  (objective gap 0.0395); weak variation can yield a boundary MLE despite an interior approximate fit.
+- Stateful validation at primary dt, 100,000 paths, zero liquidation charge, suspension off: CE 63.9449 vs
+  analytic 64.1285 (0.286% relative discrepancy, within the original 0.5% criterion). With suspension on the
+  comparison is not an analytic optimality check.
+- A6 tracks raw clipping frequency and magnitude and identification flags. S7 noise contamination remains a
+  pre-specified design limitation, not silently fixed. The dashboard defaults to A6 and labels the legacy option.
+- H6 is a descriptive robustness grid; nominal binomial p assumes independent cells and is not inferentially valid
+  with this fixed grid and common seeds. A6 uses p=1 for H6 in the full nine-test BH arithmetic family.
+- Run checkpoints are bound to code and configuration SHA-256, preserve separate output paths, and can resume.
+- Fresh external adversarial audit and results-level publication review remain open until the amended run finishes.
+- B2/B3 reversal verified on 20,000 diagnostic paths, with liquidation charge fixed at 0.05: without suspension,
+  B2 RA 60.993 and B3 RA 63.782; with suspension, B2 RA 60.909 and B3 RA 59.654. This isolates the risk-layer
+  effect rather than attributing it to the objective or liquidation charge. Machine-readable validation is
+  `results/validation/a6_stateful.json`.

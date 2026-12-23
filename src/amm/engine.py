@@ -37,6 +37,9 @@ class SimResult:
     q_final: IntArray
     liquidation_cost: FloatArray
     divergent_blocks: FloatArray | None  # adaptive controllers only
+    unidentified_blocks: FloatArray | None = None
+    clip_counts: FloatArray | None = None
+    clip_excess: FloatArray | None = None
 
 
 def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int, seed: int) -> SimResult:
@@ -150,7 +153,8 @@ def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int
         max_dd = np.maximum(max_dd, dd)
         cap_cnt = np.where(np.abs(q) >= Q, cap_cnt + 1, 0)
         resume = (np.abs(q) <= Q / 2) & (dd < D_MAX / 2)
-        susp = np.where(susp, ~resume, (dd > D_MAX) | (cap_cnt > CAP_STEPS))
+        if env.suspension:
+            susp = np.where(susp, ~resume, (dd > D_MAX) | (cap_cnt > env.cap_steps))
         susp_steps += susp
 
     terminal = X + q * S - env.c_liq * np.abs(q)
@@ -174,4 +178,7 @@ def simulate(controller: Controller, scn: Scenario, env: EnvConfig, n_paths: int
         q_final=q,
         liquidation_cost=env.c_liq * np.abs(q).astype(float),
         divergent_blocks=getattr(controller, "divergent_blocks", None),
+        unidentified_blocks=getattr(controller, "unidentified_blocks", None),
+        clip_counts=getattr(controller, "clip_counts", None),
+        clip_excess=getattr(controller, "clip_excess", None),
     )
