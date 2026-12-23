@@ -1,0 +1,14 @@
+# Empirical extension — volatility calibration milestone E1
+
+The existing simulation results and locked evaluation are unchanged. This is a new training-only diagnostic, not a test of B5 or simulated/live execution.
+
+## Data boundary
+Use the original primary BTC/USD replay from order-book-alpha-research (manifest SHA256 ec6f162a53d269d248a5851d7cd5c658a236e4d4bfe6b8433fd82a06084ba681). Exactly 2026-12-21 04:35–10:35 UTC, the same development slice used for execution research; no other historical holdout and no prospective A12 data. First two hours initialize calibration; subsequent four hours are a descriptive chronological comparison, not an independent blind test. No fee or fill intensity calibration from public trades.
+
+## Measurement and estimators
+One-second receipt-clock mid-point (last valid quote, maximum age 5 seconds). Use only valid consecutive grid observations; reject nonmonotonic receipt clocks and checksum failures; propagate invalidity until a later resync. Realized minute variance rate is mean squared adjacent log returns in basis points per second (at least 54 valid returns per 60-second block). Never bridge invalid grid points. The first return in each minute is from its first to second sample (59 possible within-minute returns); threshold 54. Static variance: mean of all valid squared returns in the first 120 minutes. Adaptive: EWMA of prior completed minute realized variance, half-life 1 minute, initialized to static estimate; no updating on missing blocks. Forecast for minute m is computed before ingesting minute m. Clip to [static variance / 16, static variance * 16] to stabilize; report clipping. No parameter optimization. Compare realized variance proxy with QLIKE = ln(forecast) + actual/forecast (valid even if actual zero) and squared error on identical complete minutes. Report variance and volatility in bps units, sample coverage, loss and regime dispersion. Not inference about true latent volatility; observed midpoint is noisy and short horizon.
+
+## Next empirical milestone
+Feed causal volatility estimates into inventory-aware static vs volatility-adaptive quoting, using shared counterfactual observed-trade execution assumptions. A/k cannot be calibrated as own-fill intensity from public prints; any such estimate is a hypothetical proxy. Existing B4/B5 nominal simulation parameters are not replaced by E1. Freeze separate replay specification, units, fees, terminal inventory and controls before execution experiments.
+
+E1 audit correction (development only, prior exploratory output retained): adjacent endpoints that are both fresh can still straddle a resync or an intervening >5-second receipt gap. Exclude such pairs, including an intervening invalid event, without discarding their otherwise valid neighboring returns. Weight static calibration only by valid return counts of eligible minutes. Input fingerprints include pre-start warmup rows; they do not extend the evaluation window.

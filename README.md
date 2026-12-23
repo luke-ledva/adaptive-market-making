@@ -116,3 +116,7 @@ used by `scripts/calibrate_orderbook.py`; no raw third-party data is committed.
 MIT (see LICENSE). Formulas re-derived from the literature and from the `market-making-simulator` reference project. No
 third-party market data is included. Kraken terms of use for any derived data were not verified and derived tables are
 not published.
+
+## Empirical extension (E1)
+
+The existing synthetic validation remains unchanged. A new [training-only empirical calibration](reports/EMPIRICAL_CALIBRATION.md) uses a six-hour BTC/USD receipt-clock window from the companion [order-book research project](https://github.com/luke-ledva/order-book-alpha-research). A causal variance EWMA improves QLIKE but worsens squared-error loss relative to a fixed first-two-hour estimate. This is not evidence that adaptive quoting is profitable or that B5 has empirical trading superiority. See [the protocol](EMPIRICAL_DESIGN.md) and [aggregate output](results/empirical/calibration_e1.json).

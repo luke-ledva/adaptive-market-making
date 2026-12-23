@@ -1,0 +1,37 @@
+{
+  "scope": "development only; not a blind test",
+  "manifest_sha256": "ec6f162a53d269d248a5851d7cd5c658a236e4d4bfe6b8433fd82a06084ba681",
+  "design_sha256": "7235f7d420184e5687a0004697a5601cbc29178ef1f187332ff663c823b06a2c",
+  "runner_sha256": "608a1ec1f95a797b0c4fc66d4e3a883740f120b25551cbd63add893b99d00e94",
+  "engine_sha256": "acecba7f258b5e7de2523856d8ccca57d65b44b2ca19740848f26782c5679365",
+  "training_book_hash": "9b2174b61ead4c72abe04eac4fa85b660394e39212ec8993e9c0756db48f46df",
+  "training_events_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "book_rows_including_warmup": 1380505,
+  "pre_start_book_rows": 238531,
+  "discontinuity_pairs": 9,
+  "valid_grid_seconds": 21599,
+  "grid_seconds": 21600,
+  "calibration_minutes": 120,
+  "evaluation_minutes": 240,
+  "static_sigma_bps_sqrt_s": 0.6335049304206254,
+  "evaluation_sigma_bps_sqrt_s": 0.738321235424417,
+  "realized_minute_sigma_quantiles": [
+    0.33307912286766833,
+    0.5461519499268892,
+    0.9916235923704225
+  ],
+  "adaptive_predicted_sigma_quantiles": [
+    0.40972227123448585,
+    0.5835021104224265,
+    1.0480308587034712
+  ],
+  "clipped_forecasts": 1,
+  "static_losses": {
+    "qlike": 0.44507895166417033,
+    "mse": 0.9831759574713226
+  },
+  "adaptive_losses": {
+    "qlike": 0.28695794596534335,
+    "mse": 1.0687260436694956
+  }
+}
