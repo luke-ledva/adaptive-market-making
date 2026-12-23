@@ -77,6 +77,15 @@ make typecheck   # mypy (strict on src/amm)
 make demo        # analytic GLFT certainty equivalent
 ```
 
+Quick corrected-controller smoke test (40 paths per policy, two scenarios; no inference):
+
+```bash
+.venv/bin/python scripts/evaluate_a6.py --smoke --paths 40 --seed 192813 --out results/a6_smoke
+```
+
+This provides a short runnable example without regenerating the full evaluation. The A6 evaluator explicitly
+loads `configs/frozen_a6.yaml`; direct use of the unconfigured legacy adaptive policies is not equivalent.
+
 Analytic validation across four time steps (about 7 minutes):
 
 ```bash
