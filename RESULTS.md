@@ -6,6 +6,11 @@ A6 uses fresh seed 843062, 5,000 paths per cell and the frozen legacy hyperparam
 covariance/identification logic. It is a post-audit amended experiment, not a new blind hypothesis test.
 The legacy findings are preserved in [reports/LEGACY_RESULTS.md](reports/LEGACY_RESULTS.md).
 
+The independent AI audit identified specification deviations: B5 has distinct fill-estimator memory,
+reset logic and a nonnegative quote-offset minimum, with a higher conditional uncertainty floor.
+A6 compares bundled implemented policies; it does not isolate the causal effect of shrinkage or
+change detection. S1 gradual drift was not evaluated. See [AUDIT.md](AUDIT.md).
+
 ## Executive findings
 
 - B5 beats naive adaptive B4 in all eight primary scenarios and all 48 fixed robustness cells.
@@ -94,8 +99,8 @@ do not resolve all weak-identification problems; fallback variances are heuristi
 
 ## Validation and reproducibility
 
-Stateful no-suspension CE=63.945, analytic CE=64.128, a 0.286% gap.
-With the common risk layer enabled the analytic unconstrained optimum is not the evaluation target.
+Inventory-bounded GLFT (Q=10), with suspension and liquidation disabled: simulated CE=63.945, analytic CE=64.128 (0.286% gap).
+With the common risk layer enabled, that analytic optimum is not the evaluation target.
 The B2/B3 ranking reversal is explained by suspension in a controlled diagnostic.
 See `results/validation/a6_stateful.json` and [AUDIT.md](AUDIT.md).
 

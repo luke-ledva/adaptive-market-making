@@ -16,3 +16,5 @@ A6 settings are in `configs/frozen_a6.yaml`; always pass them explicitly for B4/
 controller default and `configs/frozen.yaml` are retained solely for reproducing the superseded run. Hyperparameters
 were selected on development seeds using the legacy estimator and were not retuned after the A6 correction.
 The risk layer, inventory bound, suspension rule and liquidation rule are the same for all policies (DESIGN §7.5).
+
+A6 compares bundled policies: B4 and B5 have different fill-estimator memory lengths, B5 resets memory and enforces a nonnegative quote-offset minimum plus a higher uncertainty floor. The contrast does not identify shrinkage alone. See the separate reviewer section of AUDIT.md.

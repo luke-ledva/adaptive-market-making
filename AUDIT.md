@@ -194,3 +194,13 @@ The locked files were not edited.
   is not established. Only S0 and S2 were tested; no B2 comparisons were made here.
 - Results: `results/resolution/a6_resolution.json`; report: `reports/CONVERGENCE_A6.md`. This diagnostic
   does not alter the completed A6 experiment, and is not an independent adversarial audit.
+
+### Separate AI reviewer — final pre-publication audit (23 December 2026)
+
+Verdict: conditional pass as an exploratory post-audit comparison of the implemented bundled policies, not evidence that uncertainty handling alone causes the gain. Independent output consistency/source-digest checks and 34/34 tests passed; no material arithmetic error or reversal verified. The CI installation omitted dashboard dependencies; fixed without changing simulator code.
+
+- B5 permanently floors quoted offsets at zero, with a higher conditional positive floor when uncertain. This was not explicit in the original design. The reviewer used fresh seed 917364, 400 paired paths at primary dt, and compared the implemented rule with a conditional-only floor. S0 and S6 had exactly zero change and no negative raw offsets; S7 difference +0.0484 (95% interval [-0.0502, +0.1481]), S7p +0.0450 ([-0.0638, +0.1402]). Negative offsets outside uncertainty occurred in 922 and 917 of 320,000 quote-path blocks respectively. These diagnostics do not establish equivalence or grid-wide harmlessness.
+- B4 and B5 differ in fill half-life (8,000 vs 2,000), memory reset and quote floor; B5 is a bundled policy, not an isolated uncertainty ablation. Unidentified estimates use a heuristic fallback variance and may still adapt.
+- S1 gradual drift was not evaluated. High-inventory suspension is absorbing because no fills can change inventory while suspended. S5/S6 volatility strips own fill jumps by construction; this is not generally observed in real markets. GLFT validation uses Q=10, no suspension, no liquidation, not unconstrained inventory.
+- The four zero bootstrap tail proportions survive the conservative finite-resolution floor and even Bonferroni adjustment (9/2001 ≈ 0.0045); this is a reporting sensitivity only, not formal finite-sample calibration.
+- Frozen executable source, manifest and research outputs untouched. Matched floor/memory/shrinkage ablations remain future work. A new locked rerun is not required to report the actual implemented policies with these qualifications.

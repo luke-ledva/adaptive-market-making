@@ -2,7 +2,7 @@
 
 An uncertainty-aware feedback controller for market making: online estimation, quote control and risk under nonstationary conditions. This is a simulation research project, not a live trading system.
 
-**Result: adaptation is costly when its model parameters are poorly identified.** The amended controller consistently improves over naive adaptation but does not beat the conventional static Avellaneda–Stoikov baseline. A post-run audit exposed a covariance defect; the corrected experiment transparently supersedes the initial findings.
+**Result: in this synthetic environment, adaptation does not beat the static Avellaneda–Stoikov baseline.** The amended bundled B5 controller consistently improves on naive B4. This is not an isolated effect of uncertainty shrinkage. A post-run audit exposed a covariance defect; the corrected experiment transparently supersedes the initial findings.
 
 ![Corrected A6 risk-adjusted outcomes](reports/figures/a6_ra_by_scenario.png)
 
@@ -12,9 +12,9 @@ An uncertainty-aware feedback controller for market making: online estimation, q
 | B5 vs static B2 / B3 | 0/8 and 1/8 respectively |
 | Stationary non-inferiority to B3 | Failed: RA difference −2.98, 95% CI [−3.67, −2.30] |
 | Combined-stress tail risk vs B4 | ES5 improvement +14.04 model units |
-| Numerical validation | Stateful unconstrained CE 63.945 vs analytic 64.128 (0.286% gap) |
+| Numerical validation | Inventory-bounded GLFT CE (suspension/liquidation disabled) 63.945 vs analytic 64.128 (0.286% gap) |
 
-B5 uses uncertainty shrinkage and change detection, with explicit identification and clipping diagnostics. The sparse-noise scenario still produces severely biased volatility estimates; the positive difference against B4 is not evidence of successful noise-aware estimation. Robustness cells share simulation randomness and are not independent confirmations. All P&L values are model units, not observed trading returns.
+B5 combines uncertainty shrinkage, change detection, a distinct memory length and nonnegative quote offsets. A separate AI reviewer verified the results and identified these specification deviations; see [AUDIT.md](AUDIT.md). Eight scenarios were evaluated; S1 gradual drift was not run. The sparse-noise scenario still produces severely biased volatility estimates; the positive difference against B4 is not evidence of successful noise-aware estimation. Robustness cells share simulation randomness and are not independent confirmations. All P&L values are model units, not observed trading returns.
 
 [Corrected results](RESULTS.md) · [A6 resolution diagnostic](reports/CONVERGENCE_A6.md) · [Design and amendments](DESIGN.md) · [Audit](AUDIT.md) · [Limitations](LIMITATIONS.md) · [Legacy results (superseded)](reports/LEGACY_RESULTS.md)
 
