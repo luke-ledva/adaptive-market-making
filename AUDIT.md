@@ -171,3 +171,17 @@ The locked files were not edited.
 - A6-specific controller-difference resolution robustness and a fresh independent audit are still open.
   Legacy resolution checks cannot substitute for amended-controller convergence.
   The original and amended evaluations are both observed; neither is a new blind confirmatory test.
+
+### Supplemental reporting review (23 December 2026, same implementing assistant)
+
+- Recomputed H5a from saved raw volatility histories: median recovery was 630 primary steps for both
+  B4 and B5; 0% and 0.12% respectively did not recover within the window. H5b was independently computed
+  as 0.546658 strong-flagged quote blocks per 1,000 simulation steps (not distinct regime-change episodes).
+- The reported percentile-bootstrap tail proportions can equal zero. As a reporting sensitivity only,
+  replacing zero by 1/2001 before BH gives q = 0.001124 for all four supported inferential rows, and
+  leaves the other five rows at q = 1. This is not an exact or separately calibrated p-value test.
+  The frozen inference files were left intact. Hypotheses and verdicts are unchanged.
+- The comparative benchmarking report formerly referred to a superseded B5 result. It now cites A6,
+  acknowledges overlap with market-maker-rs, and distinguishes the controlled research question from
+  execution realism and claims of universal novelty. BENCHMARKS.md spells out the corrected configuration;
+  legacy no-config defaults must not be used to reproduce the amended results.
