@@ -24,3 +24,4 @@ results/validation/a6_validation.log
 
 # Resumable intermediate summaries (completed summaries are tracked)
 results/a6/*_partial.json
+results/a6_resolution.log

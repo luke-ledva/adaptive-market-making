@@ -7,6 +7,8 @@ those projects should be checked against their current source before citation.
 
 ## Projects and papers reviewed
 
+This review was updated after the A6 correction; the comparison is research scope, not relative trading performance.
+
 **HftBacktest** (github.com/nkaz001/hftbacktest; PyPI `hftbacktest` 2.3.0)
 - Rust core with Python bindings. Tick-level limit-order-book backtesting with latency
   modelling.
@@ -15,6 +17,12 @@ those projects should be checked against their current source before citation.
 - Requires the user's own tick data. Does not ship market data.
 - Closest to this project's execution realism. It models queue position and latency, which
   this project does not.
+
+**market-maker-rs** (github.com/joaquinbejar/market-maker-rs)
+- Rust implementation of Avellaneda–Stoikov and GLFT (finite-horizon and closed form),
+  with adaptive spread, order-book features, risk controls, backtesting and an RL interface.
+- Overlaps both the analytic model and some adaptive functionality; the A6 research question is
+  uncertainty and identification, not claiming to be the first adaptive market-making system.
 
 **ABIDES** (Byrd, Hybinette, Balch; arXiv:1904.12066; ACM DOI 10.1145/3384441.3395986;
 github.com/abides-sim/abides)
@@ -38,10 +46,10 @@ github.com/abides-sim/abides)
 
 | Capability | This project | HftBacktest | ABIDES | Learning-κ literature |
 |---|---|---|---|---|
-| Closed-form benchmark (GLFT, A–S) with analytic validation | Yes, with convergence study | Not the focus | Not the focus | Yes (A–S) |
-| Pre-registered design, frozen configuration, locked final set | Yes | No | No | Not typically |
+| Closed-form benchmark (GLFT, A–S) with analytic validation | Yes, with analytic convergence study | Not the focus | Not the focus | Yes (A–S) |
+| Pre-registered design, frozen configuration, locked final set | Initial frozen design; audit-amended A6 evaluated on a new seed (not blind) | Not documented as such | Not documented as such | Varies |
 | Common random numbers and paired bootstrap | Yes | Not documented as such | Not documented | Varies |
-| Online estimation of fill intensity with identification diagnostics | Yes (with disclosed defects) | Not a built-in estimator | Not a built-in estimator | Yes |
+| Online estimation of fill intensity with identification diagnostics | Yes (A6 corrected; weak identification remains) | Not a built-in estimator | Not a built-in estimator | Yes |
 | Queue position and latency | **No** | Yes | Yes (latency) | No |
 | Real-data fill calibration | **No** (recordings do not contain own fills) | Supports user data | Synthetic | Varies |
 | Multi-agent market dynamics | No | No | Yes | No |
@@ -49,10 +57,9 @@ github.com/abides-sim/abides)
 
 ## Defensible differentiating contribution
 
-What this project does that the reviewed public tools do not package together:
+The combination emphasized in this project (not a claim of literature-wide novelty):
 
-1. A pre-registered evaluation protocol with a frozen specification, a locked final
-   evaluation, and a documented amendment trail.
+1. A pre-registered evaluation protocol with a frozen specification, an original locked evaluation, its audited correction on a new seed, and a documented amendment trail.
 2. Paired, common-random-number comparisons of controllers across scenarios, with
    bootstrap inference and multiple-testing control.
 3. Analytic validation of the benchmark dynamics, with a stated convergence order.
@@ -70,6 +77,7 @@ appropriate tool. For market-level agent interaction, ABIDES is. This project is
 testbed for whether an uncertainty-aware controller changes risk-adjusted outcomes relative
 to fixed-parameter models, under a stated and pre-registered design.
 
-Following the B5 comparison (`reports/B5_COMPARISON.md`), the adaptive controller's advantage
-over static GLFT is confined to the volatility-shift scenario at the base setting. Its
-advantage over static Avellaneda–Stoikov does not hold under the locked outcome.
+In the corrected A6 evaluation (`RESULTS.md`), uncertainty-aware B5 exceeds naive B4 in eight of eight primary
+scenarios and 48/48 related fixed-grid cells, but loses to static B2 in all eight and static B3 in seven.
+The sole B3 win is a noisy-observation scenario with frequent clipping, not evidence of reliable regime inference.
+The earlier comparison report is legacy and does not support claims about A6.

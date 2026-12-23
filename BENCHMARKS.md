@@ -12,5 +12,7 @@ paired (common random numbers).
 | B5 | Uncertainty-aware adaptive (proposed) | observations | shrunk estimates, change-gated adaptation, spread floor when uncertain |
 | B6 | Oracle (informational) | true current θ_t | exact GLFT at the true current parameters |
 
-Settings for B4 and B5 are in `configs/frozen.yaml`, selected on development seeds only (`results/tuning/tuning.json`).
+A6 settings are in `configs/frozen_a6.yaml`; always pass them explicitly for B4/B5. The no-config legacy
+controller default and `configs/frozen.yaml` are retained solely for reproducing the superseded run. Hyperparameters
+were selected on development seeds using the legacy estimator and were not retuned after the A6 correction.
 The risk layer, inventory bound, suspension rule and liquidation rule are the same for all policies (DESIGN §7.5).
